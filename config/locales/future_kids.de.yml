@@ -272,6 +272,7 @@ de:
         footer_email: Email Adresse in Fusszeile
         term_collection_start: Erstes Jahr Semesterauswahl
         term_collection_end: Letztes Jahr Semesterauswahl
+        notifications_default_email: E-Mail-Adresse der Programmleitung
         comment_bcc: Email Adresse für alle Kommentare (bcc:)
         teachers_can_access_reviews: Lehrpersonen können Gesprächsnotizen einsehen
         kids_schedule_hourly: Stundenplan aktivieren

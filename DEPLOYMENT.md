@@ -4,8 +4,9 @@
 
 - `APP_DOMAIN` (environment variable): the domain of the links in mails, e.g.
   `futurekids.example.org`. Production doesn't start without it.
-- Sender email (site settings, "notifications_default_email"): the sender of
-  all mails and the recipient of the admin notifications. A new installation
+- "E-Mail-Adresse der Programmleitung" (site settings): the sender of all
+  mails and the recipient of the notifications for the programme management
+  (new reminders, important journals, assessments). A new installation
   starts without it; it has to be entered on the first save of the site
   settings, and mails can't be sent before.
 
