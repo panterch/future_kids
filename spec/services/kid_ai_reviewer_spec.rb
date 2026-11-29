@@ -289,6 +289,20 @@ describe KidAiReviewer do
       expect(@http_double).to have_received(:request).once
     end
 
+    it 'logs how many kids were due, reviewed and failed' do
+      other = create(:kid, mentor: create(:mentor))
+      create(:journal, kid: other)
+      allow(Rails.logger).to receive(:info)
+      failing = instance_double(described_class)
+      allow(failing).to receive(:review!).and_raise(described_class::Error, 'boom')
+      allow(described_class).to(receive(:new).and_wrap_original { |new, k| k == kid ? failing : new.call(k) })
+      stub_ai_response
+
+      described_class.review_due_kids
+
+      expect(Rails.logger).to have_received(:info).with('KidAiReviewer: 2 kids due, 1 reviewed, 1 failed')
+    end
+
     it 'does nothing while AI features are disabled' do
       Site.load.update!(ai_features_enabled: false)
       allow(Net::HTTP).to receive(:start)

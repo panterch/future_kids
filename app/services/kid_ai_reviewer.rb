@@ -202,12 +202,14 @@ class KidAiReviewer # rubocop:disable Metrics/ClassLength -- most of it is the p
   # end of the run (a few hours later, when a short outage or overload of the
   # provider is usually over); if it fails again, the error is logged and
   # reported (Rails.error, i.e. Sentry) and the kid stays due for the next
-  # run. The results are only shown on the kid page, assessing them is up to
-  # the admins.
+  # run. The run ends with a log line counting the due, reviewed and failed
+  # kids (e.g. for an alert on the logs in Sentry). The results are only
+  # shown on the kid page, assessing them is up to the admins.
   def self.review_due_kids # rubocop:disable Metrics/AbcSize,Metrics/MethodLength -- both tries in one loop
     return unless Site.load.ai_features_enabled?
 
     due = Kid.active.with_mentor.find_each.select(&:ai_review_due?)
+    due_count = due.size
     %i[retry report].each do |on_failure|
       due = due.reject do |kid|
         new(kid).review!
@@ -222,6 +224,7 @@ class KidAiReviewer # rubocop:disable Metrics/ClassLength -- most of it is the p
         false
       end
     end
+    Rails.logger.info("KidAiReviewer: #{due_count} kids due, #{due_count - due.size} reviewed, #{due.size} failed")
   end
 
   # the date of the next scheduled run (the 1st of the month, see
