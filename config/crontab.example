@@ -2,6 +2,11 @@
 # `crontab -e` as the app user and adjust the path. Times are UTC.
 CRON_TZ=UTC
 
+# Error reporting (see DEPLOYMENT.md). Cron doesn't read shell profiles, so
+# the variables have to be set here for the jobs to report to Sentry.
+SENTRY_DSN=<DSN of the Sentry project>
+SENTRY_ENVIRONMENT=<name of this deployment>
+
 # Journal digest for teachers (covers the last 24 hours, so run exactly once a day)
 0 5 * * * cd /path/to/future_kids && RAILS_ENV=production bin/rails schedule:send_journals
 
