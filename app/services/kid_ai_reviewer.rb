@@ -202,17 +202,30 @@ class KidAiReviewer # rubocop:disable Metrics/ClassLength -- most of it is the p
   # end of the run (a few hours later, when a short outage or overload of the
   # provider is usually over); if it fails again, the error is logged and
   # reported (Rails.error, i.e. Sentry) and the kid stays due for the next
-  # run. The run ends with a log line counting the due, reviewed and failed
-  # kids (e.g. for an alert on the logs in Sentry). The results are only
-  # shown on the kid page, assessing them is up to the admins.
+  # run. The results are only shown on the kid page, assessing them is up to
+  # the admins.
+  #
+  # The log (and so Sentry's logs) shows the progress: a line when the run
+  # starts (or is skipped because AI features are disabled), one per reviewed
+  # kid, and a closing line counting the due, reviewed and failed kids (e.g.
+  # for an alert on the logs in Sentry). Kids appear by id only.
   def self.review_due_kids # rubocop:disable Metrics/AbcSize,Metrics/MethodLength -- both tries in one loop
-    return unless Site.load.ai_features_enabled?
+    unless Site.load.ai_features_enabled?
+      Rails.logger.info('KidAiReviewer: run skipped, AI features are disabled on the site')
+      return
+    end
 
     due = Kid.active.with_mentor.find_each.select(&:ai_review_due?)
-    due_count = due.size
+    Rails.logger.info("KidAiReviewer: run started, #{due.size} kids due")
+    reviewed = 0
+    failed = due
     %i[retry report].each do |on_failure|
-      due = due.reject do |kid|
+      failed = failed.reject do |kid|
+        started = Process.clock_gettime(Process::CLOCK_MONOTONIC)
         new(kid).review!
+        reviewed += 1
+        seconds = (Process.clock_gettime(Process::CLOCK_MONOTONIC) - started).round
+        Rails.logger.info("KidAiReviewer: kid #{kid.id} reviewed (#{reviewed} of #{due.size}) in #{seconds} s")
         true
       rescue StandardError => e
         if on_failure == :retry
@@ -224,7 +237,7 @@ class KidAiReviewer # rubocop:disable Metrics/ClassLength -- most of it is the p
         false
       end
     end
-    Rails.logger.info("KidAiReviewer: #{due_count} kids due, #{due_count - due.size} reviewed, #{due.size} failed")
+    Rails.logger.info("KidAiReviewer: #{due.size} kids due, #{reviewed} reviewed, #{failed.size} failed")
   end
 
   # the date of the next scheduled run (the 1st of the month, see

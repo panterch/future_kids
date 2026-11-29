@@ -289,7 +289,7 @@ describe KidAiReviewer do
       expect(@http_double).to have_received(:request).once
     end
 
-    it 'logs how many kids were due, reviewed and failed' do
+    it 'logs the start, each reviewed kid by id, and how many kids were due, reviewed and failed' do
       other = create(:kid, mentor: create(:mentor))
       create(:journal, kid: other)
       allow(Rails.logger).to receive(:info)
@@ -300,14 +300,20 @@ describe KidAiReviewer do
 
       described_class.review_due_kids
 
-      expect(Rails.logger).to have_received(:info).with('KidAiReviewer: 2 kids due, 1 reviewed, 1 failed')
+      expect(Rails.logger).to have_received(:info).with('KidAiReviewer: run started, 2 kids due').ordered
+      expect(Rails.logger).to have_received(:info)
+        .with(/\AKidAiReviewer: kid #{other.id} reviewed \(1 of 2\) in \d+ s\z/).ordered
+      expect(Rails.logger).to have_received(:info).with('KidAiReviewer: 2 kids due, 1 reviewed, 1 failed').ordered
     end
 
-    it 'does nothing while AI features are disabled' do
+    it 'does nothing while AI features are disabled, and logs that it skipped the run' do
       Site.load.update!(ai_features_enabled: false)
       allow(Net::HTTP).to receive(:start)
+      allow(Rails.logger).to receive(:info)
       described_class.review_due_kids
       expect(Net::HTTP).not_to have_received(:start)
+      expect(Rails.logger).to have_received(:info)
+        .with('KidAiReviewer: run skipped, AI features are disabled on the site')
     end
   end
 
