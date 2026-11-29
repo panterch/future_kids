@@ -44,6 +44,4 @@ Rails.application.routes.draw do
   resources :principals
   resource :site, only: %i[show edit update]
   resource :terms_of_use, only: :show, controller: 'terms_of_use'
-
-  get '/exception_test' => 'exception_test#error'
 end

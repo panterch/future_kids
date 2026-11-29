@@ -1,5 +1,21 @@
 # Deployment
 
+## Error reporting (Sentry)
+
+Exceptions (web requests, rake tasks and `bin/rails runner` commands, so also
+the scheduled jobs) are reported to Sentry, configured in
+`config/initializers/sentry.rb`. Set on each host:
+
+| Variable | Value |
+|---|---|
+| `SENTRY_DSN` | The DSN of the Sentry project (Project Settings > Client Keys). Never committed. Without it nothing is reported |
+| `SENTRY_ENVIRONMENT` | A name for this deployment, e.g. `staging`. Defaults to the Rails environment, so set it whenever several deployments with `RAILS_ENV=production` report to the same project |
+
+No request bodies, query strings, cookies or IP addresses are sent.
+
+To check the setup, raise a test error on the host:
+`bin/rails runner 'raise "Sentry test"'`.
+
 ## Scheduled jobs
 
 Three jobs are part of the business logic. They are **not** triggered

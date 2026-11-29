@@ -24,6 +24,7 @@ gem 'pg'
 gem 'redcarpet'
 gem 'responders'
 gem 'ruby-vips'
+gem 'sentry-rails'
 gem 'simple_form'
 
 gem 'caxlsx'
@@ -47,8 +48,4 @@ group :development, :test do
   gem 'rubocop-rspec', require: false
   gem 'rubocop-rspec_rails', require: false
   gem 'shoulda-matchers'
-end
-
-group :production do
-  gem 'exception_notification'
 end
