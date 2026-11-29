@@ -7,6 +7,19 @@ describe Site do
     @site = described_class.load
   end
 
+  describe 'notifications_default_email' do
+    it 'is required when the settings are saved' do
+      @site.notifications_default_email = ''
+      expect(@site).not_to be_valid
+      expect(@site.errors[:notifications_default_email]).to be_present
+    end
+
+    it 'is not required to create the site of a new installation' do
+      described_class.delete_all
+      expect(described_class.load.notifications_default_email).to be_nil
+    end
+  end
+
   describe '#terms_of_use_html' do
     it 'renders the markdown terms of use as HTML' do
       md_content = "# heading 1\n" \

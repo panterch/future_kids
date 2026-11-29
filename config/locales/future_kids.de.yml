@@ -332,7 +332,6 @@ de:
       subject: "Neues Auswertungsgespräch"
     termination_assessment_created:
       subject: "Neues Abschluss-Feedback"
-    default_email: 'Future Kids <futurekids-tech@panter.ch>'
     important_subject: 'Wichtiges Lernjournal - bitte sofort lesen.'
 
   page_description:

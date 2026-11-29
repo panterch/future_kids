@@ -83,8 +83,10 @@ Rails.application.configure do
     ActionMailer::Base.delivery_method = :sendmail
   end
 
+  # the domain of the links in mails; required, so a deployment without it
+  # fails at boot instead of linking to another installation
   config.action_mailer.default_url_options = {
-    host: ENV.fetch('APP_DOMAIN', 'www.aoz-futurekids.ch'),
+    host: ENV.fetch('APP_DOMAIN'),
     protocol: 'https'
   }
 

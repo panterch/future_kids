@@ -2,7 +2,7 @@
 
 class NotificationsMailer < ApplicationMailer
   def self.default_email
-    Site.load.notifications_default_email.presence || I18n.t('notifications_mailer.default_email')
+    Site.load.notifications_default_email
   end
 
   # a lambda, so the sender follows the site setting per mail - a plain value

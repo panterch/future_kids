@@ -43,3 +43,8 @@ unless Kid.any?
   Kid.create!(name: 'Hodler', prename: 'Rolf', sex: 'm', goal_3: true, goal_25: true)
   Kid.create!(name: 'Schwarz', prename: 'Sandra', sex: 'f', goal_3: true, goal_25: true)
 end
+
+# the sender of all mails, required on the site settings
+if Site.load.notifications_default_email.blank?
+  Site.load.update!(notifications_default_email: 'Future Kids <futurekids@example.com>')
+end

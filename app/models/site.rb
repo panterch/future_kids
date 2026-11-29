@@ -5,6 +5,10 @@ class Site < ApplicationRecord
   encrypts :ai_api_token
 
   validates :logo, content_type: %i[jpg png gif], size: { less_than: 3.megabytes }
+  # sender of all mails and recipient of the admin notifications
+  # (NotificationsMailer.default_email). Required when the settings are saved,
+  # not on create: Site.load creates the record of a new installation itself
+  validates :notifications_default_email, presence: true, on: :update
   validates :ai_api_base_url,
             format: { with: /\A#{URI::DEFAULT_PARSER.make_regexp(%w[http https])}\z/ },
             allow_blank: true

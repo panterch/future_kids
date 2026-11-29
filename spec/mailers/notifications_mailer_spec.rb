@@ -12,7 +12,7 @@ describe NotificationsMailer do
     it 'renders the headers' do
       expect(@mail.subject).to match('Erinnerung')
       expect(@mail.to).to eq([@reminder.mentor.email])
-      expect(@mail.from).to eq(['futurekids-tech@panter.ch'])
+      expect(@mail.from).to eq(['futurekids@example.com'])
     end
 
     it 'renders the body' do
@@ -87,10 +87,10 @@ describe NotificationsMailer do
     it 'renders the headers' do
       expect(@mail1.subject).to eq(I18n.t('notifications_mailer.important_subject'))
       expect(@mail2.subject).to eq(I18n.t('notifications_mailer.important_subject'))
-      expect(@mail1.to).to eq(['futurekids-tech@panter.ch', @admin.email])
-      expect(@mail2.to).to eq(['futurekids-tech@panter.ch'])
-      expect(@mail1.from).to eq(['futurekids-tech@panter.ch'])
-      expect(@mail2.from).to eq(['futurekids-tech@panter.ch'])
+      expect(@mail1.to).to eq(['futurekids@example.com', @admin.email])
+      expect(@mail2.to).to eq(['futurekids@example.com'])
+      expect(@mail1.from).to eq(['futurekids@example.com'])
+      expect(@mail2.from).to eq(['futurekids@example.com'])
     end
 
     it 'renders the body' do
@@ -108,7 +108,7 @@ describe NotificationsMailer do
     end
 
     it 'renders the body' do
-      expect(@mail.to.first).to eq('futurekids-tech@panter.ch')
+      expect(@mail.to.first).to eq('futurekids@example.com')
       expect(@mail.body.encoded).to match(@first_year_assessment.kid.name)
     end
   end
