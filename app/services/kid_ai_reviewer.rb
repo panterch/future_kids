@@ -200,25 +200,29 @@ class KidAiReviewer # rubocop:disable Metrics/ClassLength -- most of it is the p
   # reviews all active kids with a mentor that are due for a review
   # (Kid#ai_review_due?). A failing kid is logged and tried once more at the
   # end of the run (a few hours later, when a short outage or overload of the
-  # provider is usually over); if it fails again it stays due for the next
+  # provider is usually over); if it fails again, the error is logged and
+  # reported (Rails.error, i.e. Sentry) and the kid stays due for the next
   # run. The results are only shown on the kid page, assessing them is up to
   # the admins.
-  def self.review_due_kids
+  def self.review_due_kids # rubocop:disable Metrics/AbcSize,Metrics/MethodLength -- both tries in one loop
     return unless Site.load.ai_features_enabled?
 
-    failed = Kid.active.with_mentor.find_each.select { |kid| kid.ai_review_due? && !review_logging_errors(kid) }
-    failed.each { |kid| review_logging_errors(kid) }
+    due = Kid.active.with_mentor.find_each.select(&:ai_review_due?)
+    %i[retry report].each do |on_failure|
+      due = due.reject do |kid|
+        new(kid).review!
+        true
+      rescue StandardError => e
+        if on_failure == :retry
+          Rails.logger.warn("KidAiReviewer: kid #{kid.id} failed, trying again at the end: #{e.class}: #{e.message}")
+        else
+          Rails.logger.error("KidAiReviewer: kid #{kid.id} failed again: #{e.class}: #{e.message}")
+          Rails.error.report(e, severity: :error, context: { kid_id: kid.id })
+        end
+        false
+      end
+    end
   end
-
-  # true if the kid was reviewed, false if it failed (logged)
-  def self.review_logging_errors(kid)
-    new(kid).review!
-    true
-  rescue StandardError => e
-    Rails.logger.error("KidAiReviewer: kid #{kid.id} failed: #{e.class}: #{e.message}")
-    false
-  end
-  private_class_method :review_logging_errors
 
   # the date of the next scheduled run (the 1st of the month, see
   # lib/tasks/schedule.rake), shown on the kid page

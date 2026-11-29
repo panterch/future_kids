@@ -229,6 +229,7 @@ describe KidAiReviewer do
     it 'retries a failing kid once at the end, then leaves it due and goes on with the others' do
       other = create(:kid, mentor: create(:mentor))
       create(:journal, kid: other)
+      allow(Rails.logger).to receive(:warn)
       allow(Rails.logger).to receive(:error)
       failing = instance_double(described_class)
       allow(failing).to receive(:review!).and_raise(described_class::Error, 'boom')
@@ -241,11 +242,25 @@ describe KidAiReviewer do
       expect(@http_double).to have_received(:request).once
       expect(kid.reload.ai_review_generated_at).to be_nil
       expect(other.reload.ai_review).to eq(answer)
-      expect(Rails.logger).to have_received(:error).with(/kid #{kid.id} failed.*boom/).twice
+      expect(Rails.logger).to have_received(:warn).with(/kid #{kid.id} failed, trying again.*boom/).once
+      expect(Rails.logger).to have_received(:error).with(/kid #{kid.id} failed again.*boom/).once
     end
 
-    it 'stores the review of a kid that only fails the first time' do
-      allow(Rails.logger).to receive(:error)
+    it 'reports a kid that fails the second time too, with its id' do
+      allow(Rails.error).to receive(:report)
+      failing = instance_double(described_class)
+      allow(failing).to receive(:review!).and_raise(described_class::Error, 'boom')
+      allow(described_class).to receive(:new).and_return(failing)
+
+      described_class.review_due_kids
+
+      expect(Rails.error).to have_received(:report).once
+      expect(Rails.error).to have_received(:report)
+        .with(an_instance_of(described_class::Error), hash_including(severity: :error, context: { kid_id: kid.id }))
+    end
+
+    it 'stores the review of a kid that only fails the first time, without reporting it' do
+      allow(Rails.error).to receive(:report)
       failing_once = instance_double(described_class)
       allow(failing_once).to receive(:review!).and_raise(described_class::Error, 'boom')
       calls = 0
@@ -257,6 +272,7 @@ describe KidAiReviewer do
       described_class.review_due_kids
 
       expect(kid.reload.ai_review).to eq(answer)
+      expect(Rails.error).not_to have_received(:report)
     end
 
     it 'skips inactive kids and kids without a mentor' do

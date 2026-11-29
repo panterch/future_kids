@@ -46,6 +46,23 @@ describe Reminder do
       expect(@mentor.reminders.count).to eq(1)
     end
 
+    it 'logs and reports a kid that fails and goes on with the others' do
+      other = create(:kid, mentor: create(:mentor), meeting_day: @kid.meeting_day,
+                           meeting_start_at: @kid.meeting_start_at)
+      error = RuntimeError.new('broken')
+      allow(described_class).to receive(:conditionally_create_reminder_for_kid).and_call_original
+      allow(described_class).to receive(:conditionally_create_reminder_for_kid)
+        .with(tuesday, @kid).and_raise(error)
+      allow(described_class.logger).to receive(:error)
+      allow(Rails.error).to receive(:report)
+
+      expect(described_class.conditionally_create_reminders(tuesday)).to eq(1)
+      expect(other.mentor.reminders.count).to eq(1)
+      expect(described_class.logger).to have_received(:error)
+        .with(/\[#{@kid.id}\] reminder failed: RuntimeError: broken/)
+      expect(Rails.error).to have_received(:report).with(error, severity: :error, context: { kid_id: @kid.id })
+    end
+
     it 'avoids reminder by batch method to early' do
       described_class.conditionally_create_reminders(monday)
       expect(@mentor.reminders.count).to eq(0)

@@ -5,7 +5,8 @@
 # The pages load everything from the app itself: scripts and styles from the
 # asset pipeline, photos and the logo through the storage proxy, the fonts are
 # vendored. So the browser is told to accept nothing else, which keeps injected
-# markup from running script or loading from elsewhere.
+# markup from running script or loading from elsewhere. The one exception is
+# Sentry, to which the browser reports errors and traces.
 #
 # The inline scripts of the layout (theme switch, speculation rules) and of
 # importmap carry a nonce. rails-ujs reads it from csp_meta_tag for the
@@ -25,7 +26,9 @@ Rails.application.configure do
     # data: for the icons Bootstrap embeds in its stylesheet
     policy.img_src     :self, :data
     policy.font_src    :self
-    policy.connect_src :self
+    # and Sentry's server, to which the browser sends errors and traces
+    # (app/javascript/sentry.js); a lambda, as Sentry is configured after this
+    policy.connect_src :self, -> { Sentry.configuration.dsn&.server }
     policy.object_src  :none
     policy.base_uri    :self
     policy.form_action :self

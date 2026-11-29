@@ -59,9 +59,15 @@ class Reminder < ApplicationRecord
     logger.info("Beginning reminder run, reference Date #{time}")
     logger.flush
 
+    # a kid that fails is logged and reported (Rails.error, i.e. Sentry), and
+    # the run goes on with the others; the next run tries the kid again
     reminders_created_count =
       Kid.find_each.count do |kid|
         conditionally_create_reminder_for_kid(time, kid)
+      rescue StandardError => e
+        logger.error("[#{kid.id}] reminder failed: #{e.class}: #{e.message}")
+        Rails.error.report(e, severity: :error, context: { kid_id: kid.id })
+        false
       end
 
     # send out admin notification when reminders were created
@@ -76,11 +82,6 @@ class Reminder < ApplicationRecord
     logger.flush
 
     reminders_created_count
-  rescue StandardError => e
-    logger.error 'Exception during reminder run'
-    logger.error e.message
-    logger.error e.backtrace.join("\n")
-    logger.flush
   end
 
   def self.conditionally_create_reminder_for_kid(time, kid)
