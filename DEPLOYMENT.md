@@ -43,7 +43,11 @@ again is harmless: `heroku run:detached bin/rails runner
 'KidAiReviewer.review_due_kids'` (or `bin/rails runner ...` with cron).
 
 For a host with cron, `config/crontab.example` can be installed as the app
-user's crontab.
+user's crontab. Cron doesn't read shell profiles, so set `SENTRY_DSN` and
+`SENTRY_ENVIRONMENT` at the top of the crontab, as in the example. To check
+that the jobs report, add a one-off entry running the Sentry test error with
+`cd /path/to/future_kids && RAILS_ENV=production bin/rails runner 'raise
+"Sentry test from cron"'` and remove it once the error arrived.
 
 ### Moving to other hosting
 
