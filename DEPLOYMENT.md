@@ -4,6 +4,9 @@
 
 - `APP_DOMAIN` (environment variable): the domain of the links in mails, e.g.
   `futurekids.example.org`. Production doesn't start without it.
+- `SMTP_ADDRESS`, `SMTP_PORT`, `SMTP_USERNAME`, `SMTP_PASSWORD` (environment
+  variables): the SMTP server mails are sent through, any provider.
+  Production doesn't start without them.
 - "E-Mail-Adresse der Programmleitung" (site settings): the sender of all
   mails and the recipient of the notifications for the programme management
   (new reminders, important journals, assessments). A new installation

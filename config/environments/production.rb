@@ -63,25 +63,23 @@ Rails.application.configure do
   # Set this to true and configure the email server for immediate delivery to raise delivery errors.
   # config.action_mailer.raise_delivery_errors = false
 
-  if ENV.fetch('MAILGUN_SMTP_LOGIN', nil) && ENV.fetch('MAILGUN_SMTP_PASSWORD', nil) && ENV['APP_DOMAIN']
-    ActionMailer::Base.smtp_settings = {
-      port: ENV.fetch('MAILGUN_SMTP_PORT', nil),
-      address: ENV.fetch('MAILGUN_SMTP_SERVER', nil),
-      user_name: ENV.fetch('MAILGUN_SMTP_LOGIN', nil),
-      password: ENV.fetch('MAILGUN_SMTP_PASSWORD', nil),
-      domain: ENV['APP_DOMAIN'],
-      authentication: :plain,
-      # mails are sent inside the web request (deliver_now), so a hanging
-      # mail server must fail fast instead of running into Heroku's 30s
-      # router timeout (Net::SMTP defaults: 30s open, 60s read)
-      open_timeout: 5,
-      read_timeout: 10
-    }
-    ActionMailer::Base.delivery_method = :smtp
-  else
-    # probably required for old hostings
-    ActionMailer::Base.delivery_method = :sendmail
-  end
+  # mails go out through the SMTP server of the SMTP_* variables; they are
+  # required, so a deployment without them fails at boot instead of losing
+  # its mails
+  config.action_mailer.delivery_method = :smtp
+  config.action_mailer.smtp_settings = {
+    address: ENV.fetch('SMTP_ADDRESS'),
+    port: ENV.fetch('SMTP_PORT'),
+    user_name: ENV.fetch('SMTP_USERNAME'),
+    password: ENV.fetch('SMTP_PASSWORD'),
+    domain: ENV.fetch('APP_DOMAIN'),
+    authentication: :plain,
+    # mails are sent inside the web request (deliver_now), so a hanging
+    # mail server must fail fast instead of running into Heroku's 30s
+    # router timeout (Net::SMTP defaults: 30s open, 60s read)
+    open_timeout: 5,
+    read_timeout: 10
+  }
 
   # the domain of the links in mails; required, so a deployment without it
   # fails at boot instead of linking to another installation
