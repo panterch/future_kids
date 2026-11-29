@@ -19,6 +19,8 @@ if (config && window.Sentry) {
     dsn: config.dataset.dsn,
     environment: config.dataset.environment,
     release: config.dataset.release || undefined,
+    // URLs without query strings (e.g. index filter values), as on the server
+    dataCollection: { urlQueryParams: false },
     integrations: [window.Sentry.browserTracingIntegration()],
     // for page loads and navigations that don't continue a server trace
     tracesSampleRate: 1.0,

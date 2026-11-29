@@ -18,7 +18,9 @@ Set on each host:
 | `SENTRY_DSN` | The DSN of the Sentry project (Project Settings > Client Keys). Never committed. Without it nothing is reported |
 | `SENTRY_ENVIRONMENT` | A name for this deployment, e.g. `staging`. Defaults to the Rails environment, so set it whenever several deployments with `RAILS_ENV=production` report to the same project |
 
-No request bodies, query strings, cookies or IP addresses are sent.
+Errors and traces carry no request bodies, query strings, cookies or IP
+addresses. The logs carry what Rails logs (paths and parameters, with
+`filter_parameters` applied), without client IPs.
 
 To check the setup, raise a test error on the host:
 `bin/rails runner 'raise "Sentry test"'`.

@@ -3,38 +3,55 @@
 require 'spec_helper'
 
 # see config/initializers/sentry.rb and app/javascript/sentry.js
-describe 'Sentry in the browser' do
-  let(:policy) { response.headers['Content-Security-Policy'] }
-  let(:page) { response.parsed_body }
+describe 'Sentry' do
+  describe 'in the browser' do
+    let(:policy) { response.headers['Content-Security-Policy'] }
+    let(:page) { response.parsed_body }
 
-  it 'is left out without a DSN' do
-    get new_user_session_path
+    it 'is left out without a DSN' do
+      get new_user_session_path
 
-    expect(page.at_css('meta[name="sentry"]')).to be_nil
-    expect(page.at_css('script[src*="sentry.tracing"]')).to be_nil
-    expect(policy).to include("connect-src 'self';")
+      expect(page.at_css('meta[name="sentry"]')).to be_nil
+      expect(page.at_css('script[src*="sentry.tracing"]')).to be_nil
+      expect(policy).to include("connect-src 'self';")
+    end
+
+    context 'with a DSN' do
+      before do
+        allow(Sentry.configuration).to receive(:dsn)
+          .and_return(Sentry::DSN.new('https://public@o1.ingest.example.test/2'))
+      end
+
+      it 'gets its settings, the trace of the request and the bundle' do
+        get new_user_session_path
+
+        config = page.at_css('meta[name="sentry"]')
+        expect(config['data-dsn']).to eq('https://public@o1.ingest.example.test/2')
+        expect(config['data-environment']).to eq('test')
+        expect(page.at_css('meta[name="sentry-trace"]')).to be_present
+        expect(page.at_css('script[src*="sentry.tracing"]')['defer']).to be_present
+      end
+
+      it 'may send to the Sentry server' do
+        get new_user_session_path
+
+        expect(policy).to include("connect-src 'self' https://o1.ingest.example.test;")
+      end
+    end
   end
 
-  context 'with a DSN' do
-    before do
-      allow(Sentry.configuration).to receive(:dsn)
-        .and_return(Sentry::DSN.new('https://public@o1.ingest.example.test/2'))
+  describe 'logs' do
+    def sent(body)
+      Sentry.configuration.before_send_log.call(Sentry::LogEvent.new(level: :info, body: body)).body
     end
 
-    it 'gets its settings, the trace of the request and the bundle' do
-      get new_user_session_path
-
-      config = page.at_css('meta[name="sentry"]')
-      expect(config['data-dsn']).to eq('https://public@o1.ingest.example.test/2')
-      expect(config['data-environment']).to eq('test')
-      expect(page.at_css('meta[name="sentry-trace"]')).to be_present
-      expect(page.at_css('script[src*="sentry.tracing"]')['defer']).to be_present
+    it 'leaves out the client IP of the request line' do
+      expect(sent('Started GET "/kids?page=2" for 192.0.2.7 at 2026-11-29 12:00:00 +0100'))
+        .to eq('Started GET "/kids?page=2" for [Filtered] at 2026-11-29 12:00:00 +0100')
     end
 
-    it 'may send to the Sentry server' do
-      get new_user_session_path
-
-      expect(policy).to include("connect-src 'self' https://o1.ingest.example.test;")
+    it 'leaves other lines as they are' do
+      expect(sent('Completed 200 OK in 9ms')).to eq('Completed 200 OK in 9ms')
     end
   end
 end
