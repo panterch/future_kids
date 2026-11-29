@@ -6,6 +6,13 @@
     %meta{content: "IE=edge", "http-equiv" => "X-UA-Compatible"}/
     %meta{content: "width=device-width, initial-scale=1, maximum-scale=1.0, user-scalable=0", name: "viewport"}/
     %title= @site.title.present? ? @site.title : "FutureKids"
+    -# Sentry in the browser (app/javascript/sentry.js): its settings, the
+    -# trace of this request for the page load to continue, and the bundle,
+    -# deferred so it runs before the modules of the import map
+    - if Sentry.configuration.dsn
+      %meta{name: "sentry", data: {dsn: Sentry.configuration.dsn.to_s, environment: Sentry.configuration.environment, release: Sentry.configuration.release}}
+      = Sentry.get_trace_propagation_meta.html_safe
+      = javascript_include_tag 'sentry.tracing.min', defer: true
     = stylesheet_link_tag 'application', :media => :all
     = stylesheet_link_tag 'print', :media => :print
     -# the nonce lets these inline scripts pass the content security policy

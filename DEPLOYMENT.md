@@ -1,17 +1,26 @@
 # Deployment
 
-## Error reporting (Sentry)
+## Error reporting and monitoring (Sentry)
 
-Exceptions (web requests, rake tasks and `bin/rails runner` commands, so also
-the scheduled jobs) are reported to Sentry, configured in
-`config/initializers/sentry.rb`. Set on each host:
+The app reports to Sentry, configured in `config/initializers/sentry.rb`:
+
+- **Errors** of web requests, rake tasks and `bin/rails runner` commands (so
+  also the scheduled jobs), exceptions passed to `Rails.error.report`, and
+  JavaScript errors in the browser (`app/javascript/sentry.js`).
+- **Tracing** of every request, continued in the browser for the page
+  load (Web Vitals, load times of images and other resources).
+- **Logs**: everything written to `Rails.logger`, at the configured log level.
+
+Set on each host:
 
 | Variable | Value |
 |---|---|
 | `SENTRY_DSN` | The DSN of the Sentry project (Project Settings > Client Keys). Never committed. Without it nothing is reported |
 | `SENTRY_ENVIRONMENT` | A name for this deployment, e.g. `staging`. Defaults to the Rails environment, so set it whenever several deployments with `RAILS_ENV=production` report to the same project |
 
-No request bodies, query strings, cookies or IP addresses are sent.
+Errors and traces carry no request bodies, query strings, cookies or IP
+addresses. The logs carry what Rails logs (paths and parameters, with
+`filter_parameters` applied), without client IPs.
 
 To check the setup, raise a test error on the host:
 `bin/rails runner 'raise "Sentry test"'`.
