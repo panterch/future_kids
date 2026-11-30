@@ -42,8 +42,11 @@ jobs:
           ruby-version: .ruby-version
           bundler-cache: true
 
+      # ruby-vips loads libvips at runtime (FFI), so the library is enough:
+      # libvips-dev with its recommends pulled ~170 packages (fonts, docs,
+      # HDF5, ...) whose downloads made the job fail now and then
       - name: Install system dependencies
-        run: sudo apt-get update && sudo apt-get install -y libvips-dev
+        run: sudo apt-get update && sudo apt-get install -y --no-install-recommends libvips42t64
 
       - name: Set up database
         run: |
