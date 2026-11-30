@@ -4,6 +4,32 @@ require 'spec_helper'
 
 # see config/initializers/sentry.rb and app/javascript/sentry.js
 describe 'Sentry' do
+  def sign_in_as(user)
+    post user_session_path, params: { user: { email: user.email, password: user.password } }
+  end
+
+  describe 'on the server' do
+    it 'gets the id and role of the signed-in user' do
+      admin = create(:admin)
+      sign_in_as(admin)
+      allow(Sentry).to receive(:set_user)
+      allow(Sentry).to receive(:set_tags)
+
+      get kids_path
+
+      expect(Sentry).to have_received(:set_user).with(id: admin.id)
+      expect(Sentry).to have_received(:set_tags).with(role: 'Admin')
+    end
+
+    it 'gets no user without a sign-in' do
+      allow(Sentry).to receive(:set_user)
+
+      get new_user_session_path
+
+      expect(Sentry).not_to have_received(:set_user)
+    end
+  end
+
   describe 'in the browser' do
     let(:policy) { response.headers['Content-Security-Policy'] }
     let(:page) { response.parsed_body }
@@ -30,6 +56,25 @@ describe 'Sentry' do
         expect(config['data-environment']).to eq('test')
         expect(page.at_css('meta[name="sentry-trace"]')).to be_present
         expect(page.at_css('script[src*="sentry.tracing"]')['defer']).to be_present
+      end
+
+      it 'gets no user on the login page' do
+        get new_user_session_path
+
+        config = page.at_css('meta[name="sentry"]')
+        expect(config['data-user-id']).to be_nil
+        expect(config['data-user-role']).to be_nil
+      end
+
+      it 'gets the id and role of the signed-in user, nothing else' do
+        mentor = create(:mentor)
+        sign_in_as(mentor)
+        get kids_path
+
+        config = page.at_css('meta[name="sentry"]')
+        expect(config['data-user-id']).to eq(mentor.id.to_s)
+        expect(config['data-user-role']).to eq('Mentor')
+        expect(config.to_html).not_to include(mentor.email, mentor.name)
       end
 
       it 'may send to the Sentry server' do

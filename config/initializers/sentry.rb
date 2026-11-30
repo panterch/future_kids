@@ -9,7 +9,8 @@
 # environment. See DEPLOYMENT.md.
 #
 # The data collection defaults are kept: errors and traces carry no request
-# bodies, query strings, cookies or IP addresses. The logs carry what Rails
+# bodies, query strings, cookies or IP addresses; of the signed-in user only
+# the id and role (ApplicationController#set_sentry_user). The logs carry what Rails
 # logs (paths and parameters, filter_parameters applied), without client IPs.
 Sentry.init do |config|
   # the Referer header carries the previous page's full URL, query string

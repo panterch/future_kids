@@ -26,6 +26,7 @@ class ApplicationController < ActionController::Base
   before_action :load_site_configuration
   before_action :logout_inactive
   before_action :authenticate_user!
+  before_action :set_sentry_user
   before_action :intercept_privileged_fields
   before_action :detect_empty_session
 
@@ -94,6 +95,16 @@ class ApplicationController < ActionController::Base
 
   def admin?
     user_signed_in? && current_user.is_a?(Admin)
+  end
+
+  # Sentry counts the affected users of an issue and tells the roles apart:
+  # only the id and the role, no name or e-mail address. The scope is per
+  # request (sentry-rails), the browser gets the same from the layout.
+  def set_sentry_user
+    return unless user_signed_in?
+
+    Sentry.set_user(id: current_user.id)
+    Sentry.set_tags(role: current_user.type)
   end
 
   def load_site_configuration

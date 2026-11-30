@@ -32,7 +32,9 @@ Set on each host:
 | `SENTRY_ENVIRONMENT` | A name for this deployment, e.g. `staging`. Defaults to the Rails environment, so set it whenever several deployments with `RAILS_ENV=production` report to the same project |
 
 Errors and traces carry no request bodies, query strings, cookies or IP
-addresses. The logs carry what Rails logs (paths and parameters, with
+addresses. Of the signed-in user they carry only the id and the role (tag
+`role`: Admin, Mentor, Teacher, Principal), so Sentry counts the affected
+users of an issue. The logs carry what Rails logs (paths and parameters, with
 `filter_parameters` applied), without client IPs.
 
 To check the setup, raise a test error on the host:

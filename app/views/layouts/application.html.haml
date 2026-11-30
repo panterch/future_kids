@@ -7,10 +7,11 @@
     %meta{content: "width=device-width, initial-scale=1, maximum-scale=1.0, user-scalable=0", name: "viewport"}/
     %title= @site.title.present? ? @site.title : "FutureKids"
     -# Sentry in the browser (app/javascript/sentry.js): its settings, the
-    -# trace of this request for the page load to continue, and the bundle,
-    -# deferred so it runs before the modules of the import map
+    -# signed-in user's id and role (as on the server, ApplicationController),
+    -# the trace of this request for the page load to continue, and the
+    -# bundle, deferred so it runs before the modules of the import map
     - if Sentry.configuration.dsn
-      %meta{name: "sentry", data: {dsn: Sentry.configuration.dsn.to_s, environment: Sentry.configuration.environment, release: Sentry.configuration.release}}
+      %meta{name: "sentry", data: {dsn: Sentry.configuration.dsn.to_s, environment: Sentry.configuration.environment, release: Sentry.configuration.release, user_id: current_user&.id, user_role: current_user&.type}}
       = Sentry.get_trace_propagation_meta.html_safe
       = javascript_include_tag 'sentry.tracing.min', defer: true
     = stylesheet_link_tag 'application', :media => :all

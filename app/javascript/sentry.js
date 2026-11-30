@@ -28,5 +28,9 @@ if (config && window.Sentry) {
     // (the crossfade in application.scss) without anything we could catch;
     // the navigation itself works, only the fade is skipped.
     ignoreErrors: [/Skipping view transition/],
+    // the signed-in user, only id and role (see the layout)
+    initialScope: config.dataset.userId
+      ? { user: { id: config.dataset.userId }, tags: { role: config.dataset.userRole } }
+      : {},
   });
 }
