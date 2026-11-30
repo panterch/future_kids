@@ -135,7 +135,23 @@ describe Mentor do
       @mentor.save!
       @mentor = described_class.first
       expect(@mentor.photo).to be_present
-      expect(@mentor.photo_medium.blob.filename.to_s).to include('logo.png')
+      expect(@mentor.photo_medium.blob.filename.to_s).to eq('photo.png')
+    end
+
+    it 'stores an uploaded photo as photo.<ext>, not under the upload name' do
+      @mentor.photo = fixture_file_upload('logo.png')
+      @mentor.save!
+
+      blob = described_class.first.photo.blob
+      expect(blob.filename.to_s).to eq('photo.png')
+      expect(blob.content_type).to eq('image/png')
+    end
+
+    it 'keeps the photo when it is not part of the update' do
+      @mentor.update!(photo: fixture_file_upload('logo.png'))
+      @mentor.update!(name: 'Other')
+
+      expect(@mentor.reload.photo.filename.to_s).to eq('photo.png')
     end
   end
 

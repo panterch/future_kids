@@ -1635,6 +1635,7 @@ ALTER TABLE ONLY public.mentor_matchings
 SET search_path TO "$user", public;
 
 INSERT INTO "schema_migrations" (version) VALUES
+('20261130160000'),
 ('20261113110000'),
 ('20261113100000'),
 ('20261112100000'),

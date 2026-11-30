@@ -7,6 +7,15 @@ class User < ApplicationRecord
   has_one_attached :photo
   validates :photo, content_type: %i[jpg png gif], size: { less_than: 15.megabytes }
 
+  # uploads are often named after the person ("firstname_lastname.jpg"), and
+  # the name ends up in the photo's URLs, so logs and error tracking would
+  # carry it: every photo is stored as "photo.<ext>" (existing ones renamed
+  # by RenamePhotoAndLogoFiles)
+  def photo=(attachable)
+    super
+    photo.blob.filename = "photo#{photo.filename.extension_with_delimiter.downcase}" if photo.attached?
+  end
+
   default_scope -> { order(:name, :prename) }
   scope :active, -> { where(inactive: false) }
 
