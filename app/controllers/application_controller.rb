@@ -46,7 +46,9 @@ class ApplicationController < ActionController::Base
       "controller=#{controller_name}, action=#{action_name}, User-Agent=#{request.user_agent}, " \
       "#{context.map { |key, value| "#{key}=#{value}" }.join(', ')}"
     )
-    Rails.error.report(exception, severity: :error, context: context)
+    # sentry-rails drops InvalidAuthenticityToken by default (its
+    # excluded_exceptions), the hint lets this report through
+    Rails.error.report(exception, severity: :error, context: context.merge(hint: { ignore_exclusions: true }))
 
     # Clear the session and redirect back to login with a helpful message
     reset_session
