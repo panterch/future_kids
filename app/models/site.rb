@@ -5,6 +5,12 @@ class Site < ApplicationRecord
   encrypts :ai_api_token
 
   validates :logo, content_type: %i[jpg png gif], size: { less_than: 3.megabytes }
+
+  # stored as "logo.<ext>", whatever the upload was named, as User#photo=
+  def logo=(attachable)
+    super
+    logo.blob.filename = "logo#{User::IMAGE_EXTENSIONS[logo.blob.content_type]}" if logo.attached?
+  end
   # sender of all mails and recipient of the admin notifications
   # (NotificationsMailer.default_email). Required when the settings are saved,
   # not on create: Site.load creates the record of a new installation itself

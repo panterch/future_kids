@@ -20,6 +20,16 @@ describe Site do
     end
   end
 
+  describe 'logo' do
+    it 'is stored as logo.<ext>, not under the upload name' do
+      upload = Rack::Test::UploadedFile.new(Rails.root.join('spec/fixtures/files/logo.png'), 'image/png',
+                                            original_filename: 'Some_Name.PNG')
+      @site.update!(logo: upload, notifications_default_email: 'admin@example.com')
+
+      expect(described_class.load.logo.filename.to_s).to eq('logo.png')
+    end
+  end
+
   describe '#terms_of_use_html' do
     it 'renders the markdown terms of use as HTML' do
       md_content = "# heading 1\n" \
