@@ -16,7 +16,10 @@ Capybara.register_driver(:cuprite) do |app|
   browser_options = {}.tap do |opts|
     opts['no-sandbox'] = nil if ENV['CI']
   end
-  Capybara::Cuprite::Driver.new(app, window_size: [1400, 800], browser_options: browser_options, js_errors: true)
+  # process_timeout: how long Chrome may take to start (Ferrum's default is
+  # 10s), which the shared CI runners sometimes exceed
+  Capybara::Cuprite::Driver.new(app, window_size: [1400, 800], browser_options: browser_options, js_errors: true,
+                                     process_timeout: 30)
 end
 
 RSpec.configure do |config|
