@@ -31,19 +31,22 @@ class ApplicationController < ActionController::Base
 
   protected
 
-  def handle_invalid_token
-    # Log detailed information for monitoring
-    was_authenticated = user_signed_in?
+  # A failed CSRF check is logged and reported (Rails.error, i.e. Sentry):
+  # some are expected (a login page left open for long, a logout in another
+  # tab), others point to lost session cookies, which the context tells apart.
+  # The user is sent back to the login page instead of an error page.
+  def handle_invalid_token(exception)
+    context = {
+      authenticated: user_signed_in?,
+      session_empty: session.to_hash.empty?,
+      has_remember_token: cookies[:remember_user_token].present?
+    }
     Rails.logger.error(
       'CSRF token validation failed: ' \
-      "controller=#{controller_name}, " \
-      "action=#{action_name}, " \
-      "IP=#{request.remote_ip}, " \
-      "User-Agent=#{request.user_agent}, " \
-      "authenticated=#{was_authenticated}, " \
-      "session_empty=#{session.to_hash.empty?}, " \
-      "has_remember_token=#{cookies[:remember_user_token].present?}"
+      "controller=#{controller_name}, action=#{action_name}, User-Agent=#{request.user_agent}, " \
+      "#{context.map { |key, value| "#{key}=#{value}" }.join(', ')}"
     )
+    Rails.error.report(exception, severity: :error, context: context)
 
     # Clear the session and redirect back to login with a helpful message
     reset_session
