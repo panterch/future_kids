@@ -72,3 +72,8 @@ It takes a village. A big thank you also goes to:
 - everyone who contributed over the years and left the project better than they found it, listed in [CONTRIBUTORS.txt](CONTRIBUTORS.txt) and on [GitHub](https://github.com/panterch/future_kids/graphs/contributors)
 
 <sub>JetBrains and RubyMine are trademarks of JetBrains s.r.o. Sentry is a registered trademark of Functional Software, Inc. GitHub is a registered trademark of GitHub, Inc. All other logos are trademarks of their respective owners.</sub>
+
+## License
+
+Copyright © 2011–2026 Beat Seeliger.
+Future Kids is free software, licensed under the GNU Affero General Public License v3.0; see [LICENSE.txt](LICENSE.txt).
