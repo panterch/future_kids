@@ -54,6 +54,8 @@ describe Kid do
   end
 
   context 'goals' do
+    include ActiveSupport::Testing::TimeHelpers
+
     let(:kid) { build(:kid) }
 
     it 'validates on factory values' do
@@ -75,20 +77,22 @@ describe Kid do
     end
 
     it 'tracks changes in goals' do
-      last_updated = Time.zone.now
-      kid.goal_1 = 'test'
-      kid.save!
-      expect(kid.goals_updated_at).to be > last_updated
+      freeze_time do
+        kid.goal_1 = 'test'
+        kid.save!
+        expect(kid.goals_updated_at).to eq Time.zone.now
 
-      kid.goals_updated_at
-      kid.goal_4 = true
-      kid.save!
-      expect(kid.goals_updated_at).to be > last_updated
+        travel 1.hour
+        kid.goal_4 = true
+        kid.save!
+        expect(kid.goals_updated_at).to eq Time.zone.now
 
-      kid.goals_updated_at
-      kid.name = 'changed'
-      kid.save!
-      expect(kid.goals_updated_at.utc.to_s).to eq last_updated.utc.to_s
+        last_updated = kid.goals_updated_at
+        travel 1.hour
+        kid.name = 'changed'
+        kid.save!
+        expect(kid.goals_updated_at).to eq last_updated
+      end
     end
   end
 
