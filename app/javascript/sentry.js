@@ -24,5 +24,9 @@ if (config && window.Sentry) {
     integrations: [window.Sentry.browserTracingIntegration()],
     // for page loads and navigations that don't continue a server trace
     tracesSampleRate: 1.0,
+    // Safari rejects the promises of a skipped cross-document view transition
+    // (the crossfade in application.scss) without anything we could catch;
+    // the navigation itself works, only the fade is skipped.
+    ignoreErrors: [/Skipping view transition/],
   });
 }
