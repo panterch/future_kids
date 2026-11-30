@@ -9,7 +9,7 @@ class Site < ApplicationRecord
   # stored as "logo.<ext>", whatever the upload was named, as User#photo=
   def logo=(attachable)
     super
-    logo.blob.filename = "logo#{logo.filename.extension_with_delimiter.downcase}" if logo.attached?
+    logo.blob.filename = "logo#{User::IMAGE_EXTENSIONS[logo.blob.content_type]}" if logo.attached?
   end
   # sender of all mails and recipient of the admin notifications
   # (NotificationsMailer.default_email). Required when the settings are saved,

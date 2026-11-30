@@ -19,11 +19,18 @@ class RenamePhotoAndLogoFiles < ActiveRecord::Migration[8.1]
   private
 
   # the attached blobs and the blobs of their variants (stored as the
-  # "image" attachment of an ActiveStorage::VariantRecord)
+  # "image" attachment of an ActiveStorage::VariantRecord). The extension
+  # comes from the content type, not the old name (as User::IMAGE_EXTENSIONS)
   def rename_blobs(base, attachment_condition)
     execute <<~SQL.squish
       UPDATE active_storage_blobs
-      SET filename = '#{base}' || lower(coalesce(substring(filename from '\\.[^.]*$'), ''))
+      SET filename = '#{base}' || CASE content_type
+                                    WHEN 'image/jpeg' THEN '.jpg'
+                                    WHEN 'image/pjpeg' THEN '.jpg'
+                                    WHEN 'image/png' THEN '.png'
+                                    WHEN 'image/gif' THEN '.gif'
+                                    ELSE ''
+                                  END
       WHERE id IN (
         SELECT blob_id FROM active_storage_attachments WHERE #{attachment_condition}
         UNION

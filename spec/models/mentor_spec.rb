@@ -147,6 +147,14 @@ describe Mentor do
       expect(blob.content_type).to eq('image/png')
     end
 
+    it 'takes the extension from the file content, not from the upload name' do
+      @mentor.photo = Rack::Test::UploadedFile.new(Rails.root.join('spec/fixtures/files/logo.png'),
+                                                   'application/octet-stream', original_filename: 'Jane.Doe')
+      @mentor.save!
+
+      expect(@mentor.reload.photo.filename.to_s).to eq('photo.png')
+    end
+
     it 'keeps the photo when it is not part of the update' do
       @mentor.update!(photo: fixture_file_upload('logo.png'))
       @mentor.update!(name: 'Other')
