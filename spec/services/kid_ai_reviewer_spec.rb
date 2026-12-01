@@ -122,10 +122,38 @@ describe KidAiReviewer do
           .to raise_error(described_class::Error, /no content \(finish_reason: length\)/)
       end
 
-      it 'raises an error when the answer takes longer than the time limit' do
-        stub_const('KidAiReviewer::MAX_DURATION', -1.minute)
-        stub_ai_response
-        expect { described_class.new(kid).call }.to raise_error(described_class::Error, /not finished answering/)
+      context 'with the time limit' do
+        # the monotonic clock the deadline is measured with, set by the test
+        def fake_clock
+          @clock = 0.0
+          allow(Process).to receive(:clock_gettime).and_call_original
+          allow(Process).to receive(:clock_gettime).with(Process::CLOCK_MONOTONIC) { @clock }
+        end
+
+        # one piece of the answer per chunk, each arriving at the given
+        # second after the request started
+        def stub_ai_response_at(*seconds)
+          fake_clock
+          response = instance_double(Net::HTTPSuccess, code: '200', is_a?: true)
+          allow(response).to receive(:read_body) do |&block|
+            seconds.each do |second|
+              @clock = second.to_f
+              block.call(ai_body("#{second} "))
+            end
+          end
+          stub_ai_response
+          allow(@http_double).to receive(:request).and_yield(response)
+        end
+
+        it 'accepts an answer whose last piece arrives within the limit' do
+          stub_ai_response_at(1, 300, 599)
+          expect(described_class.new(kid).call).to eq('1 300 599')
+        end
+
+        it 'raises an error once the whole answer takes longer than the limit, not a single pause' do
+          stub_ai_response_at(1, 300, 599, 601)
+          expect { described_class.new(kid).call }.to raise_error(described_class::Error, /not finished answering/)
+        end
       end
 
       it 'raises an error when an event is not valid JSON' do
