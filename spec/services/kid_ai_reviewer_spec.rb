@@ -52,7 +52,7 @@ describe KidAiReviewer do
 
   context 'without journal entries' do
     it 'raises an error' do
-      expect { described_class.new(kid).call }.to raise_error(described_class::Error, /keine Lernjournal/)
+      expect { described_class.new(kid).call }.to raise_error(described_class::Error, /no journal entries/)
     end
   end
 
@@ -61,17 +61,17 @@ describe KidAiReviewer do
 
     it 'raises an error when the API url is missing' do
       Site.load.update!(ai_api_base_url: nil)
-      expect { described_class.new(kid).call }.to raise_error(described_class::Error, /Anbieter-URL/)
+      expect { described_class.new(kid).call }.to raise_error(described_class::Error, /provider URL/)
     end
 
     it 'raises an error when the API token is missing' do
       Site.load.update!(ai_api_token: nil)
-      expect { described_class.new(kid).call }.to raise_error(described_class::Error, /API-Token/)
+      expect { described_class.new(kid).call }.to raise_error(described_class::Error, /API token/)
     end
 
     it 'raises an error when the model is missing' do
       Site.load.update!(ai_model: nil)
-      expect { described_class.new(kid).call }.to raise_error(described_class::Error, /Modell/)
+      expect { described_class.new(kid).call }.to raise_error(described_class::Error, /AI model/)
     end
 
     it 'posts to the base url with the standard chat/completions suffix and the stored token' do
@@ -109,24 +109,40 @@ describe KidAiReviewer do
 
       it 'raises an error when the response has no content' do
         stub_ai_response(body: sse({ choices: [] }))
-        expect { described_class.new(kid).call }.to raise_error(described_class::Error, /keinen Inhalt/)
+        expect { described_class.new(kid).call }
+          .to raise_error(described_class::Error, /no content \(finish_reason: none\)/)
+      end
+
+      it 'names the finish_reason when the model stopped without content' do
+        stub_ai_response(body: sse(
+          { choices: [{ delta: { reasoning_content: 'Ich denke nach.' } }] },
+          { choices: [{ delta: {}, finish_reason: 'length' }] }
+        ))
+        expect { described_class.new(kid).call }
+          .to raise_error(described_class::Error, /no content \(finish_reason: length\)/)
+      end
+
+      it 'raises an error when the answer takes longer than the time limit' do
+        stub_const('KidAiReviewer::MAX_DURATION', -1.minute)
+        stub_ai_response
+        expect { described_class.new(kid).call }.to raise_error(described_class::Error, /not finished answering/)
       end
 
       it 'raises an error when an event is not valid JSON' do
         stub_ai_response(body: "data: not json\n\n")
-        expect { described_class.new(kid).call }.to raise_error(described_class::Error, /nicht gelesen/)
+        expect { described_class.new(kid).call }.to raise_error(described_class::Error, /could not be read/)
       end
     end
 
     it 'raises an error when the request fails' do
       stub_ai_response(code: '500', body: '')
-      expect { described_class.new(kid).call }.to raise_error(described_class::Error, /fehlgeschlagen/)
+      expect { described_class.new(kid).call }.to raise_error(described_class::Error, /failed/)
     end
 
     [Errno::ECONNREFUSED, Errno::ECONNRESET, EOFError, Net::ReadTimeout].each do |error|
       it "raises an error when the connection fails with #{error}" do
         allow(Net::HTTP).to receive(:start).and_raise(error)
-        expect { described_class.new(kid).call }.to raise_error(described_class::Error, /fehlgeschlagen/)
+        expect { described_class.new(kid).call }.to raise_error(described_class::Error, /failed/)
       end
     end
 

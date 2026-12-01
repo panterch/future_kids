@@ -197,6 +197,12 @@ class KidAiReviewer # rubocop:disable Metrics/ClassLength -- most of it is the p
   # low, so that the same profile gives a similar review each month
   TEMPERATURE = 0.2
 
+  # the longest one kid's review may take (a review usually takes one to two
+  # minutes). A stuck request - one once kept streaming for 19 minutes and
+  # then ended without an answer - fails then and is tried again at the end
+  # of the run
+  MAX_DURATION = 10.minutes
+
   # reviews all active kids with a mentor that are due for a review
   # (Kid#ai_review_due?). A failing kid is logged and tried once more at the
   # end of the run (a few hours later, when a short outage or overload of the
@@ -252,7 +258,7 @@ class KidAiReviewer # rubocop:disable Metrics/ClassLength -- most of it is the p
   end
 
   def call
-    raise Error, 'Es sind keine Lernjournal-Einträge vorhanden.' if @kid.journals.empty?
+    raise Error, 'The kid has no journal entries.' if @kid.journals.empty?
 
     redactor = NameRedactor.new(@kid)
     redactor.rehydrate(answer(build_prompt(redactor)))
@@ -281,11 +287,17 @@ class KidAiReviewer # rubocop:disable Metrics/ClassLength -- most of it is the p
 
   # the whole markdown answer, stored and shown as is - assessing it is up to
   # the admins. Pieces without content (the model's reasoning, if the
-  # provider sends it) are left out
+  # provider sends it) are left out. Without content, the error names the
+  # finish_reason (e.g. "length" when the model hit its limit before
+  # answering) to tell the cause in the log
   def answer(prompt)
     content = +''
-    stream(prompt) { |event| content << event.dig('choices', 0, 'delta', 'content').to_s }
-    raise Error, 'Die Antwort der KI enthielt keinen Inhalt.' if content.blank?
+    finish_reason = nil
+    stream(prompt) do |event|
+      content << event.dig('choices', 0, 'delta', 'content').to_s
+      finish_reason ||= event.dig('choices', 0, 'finish_reason')
+    end
+    raise Error, "The AI's answer had no content (finish_reason: #{finish_reason || 'none'})." if content.blank?
 
     content.strip
   end
@@ -294,18 +306,19 @@ class KidAiReviewer # rubocop:disable Metrics/ClassLength -- most of it is the p
   # so the connection is never silent for long. Without streaming, models
   # that reason before answering kept it silent for many minutes, and the
   # provider closed it ("end of file reached"). The read timeout is the
-  # longest pause between two pieces, not the time for the whole answer.
-  # Yields each event as parsed JSON.
+  # longest pause between two pieces, not the time for the whole answer;
+  # that is limited by MAX_DURATION. Yields each event as parsed JSON.
   def stream(prompt, &)
     check_configuration!
     uri = endpoint
+    deadline = Process.clock_gettime(Process::CLOCK_MONOTONIC) + MAX_DURATION.to_f
     Net::HTTP.start(uri.host, uri.port, use_ssl: uri.scheme == 'https', open_timeout: 10, read_timeout: 240) do |http|
-      http.request(streaming_request(uri, prompt)) { |response| each_event(response, &) }
+      http.request(streaming_request(uri, prompt)) { |response| each_event(response, deadline, &) }
     end
   rescue JSON::ParserError
-    raise Error, 'Die Antwort der KI konnte nicht gelesen werden.'
+    raise Error, "The AI's answer could not be read."
   rescue Timeout::Error, SocketError, OpenSSL::SSL::SSLError, SystemCallError, EOFError => e
-    raise Error, "Verbindung zur KI ist fehlgeschlagen: #{e.message}"
+    raise Error, "The connection to the AI failed: #{e.message}"
   end
 
   def streaming_request(uri, prompt)
@@ -318,18 +331,25 @@ class KidAiReviewer # rubocop:disable Metrics/ClassLength -- most of it is the p
   # server-sent events: one "data: <json>" line per event, the stream ends
   # with "data: [DONE]"; other lines (blank separators, ": keep-alive"
   # comments) carry nothing. A chunk can end in the middle of a line, so
-  # only complete lines are read
-  def each_event(response)
-    raise Error, "Die Anfrage an die KI ist fehlgeschlagen (#{response.code})." unless response.is_a?(Net::HTTPSuccess)
+  # only complete lines are read. Raises once the deadline has passed
+  def each_event(response, deadline)
+    raise Error, "The request to the AI failed (#{response.code})." unless response.is_a?(Net::HTTPSuccess)
 
     buffer = +''
     response.read_body do |chunk|
+      check_deadline!(deadline)
       buffer << chunk
       while (line = buffer.slice!(/\A.*\n/))
         data = line.delete_prefix('data:').strip
         yield JSON.parse(data) if line.start_with?('data:') && data != '[DONE]'
       end
     end
+  end
+
+  def check_deadline!(deadline)
+    return if Process.clock_gettime(Process::CLOCK_MONOTONIC) <= deadline
+
+    raise Error, "The AI had not finished answering after #{MAX_DURATION.in_minutes.to_i} minutes."
   end
 
   def endpoint
@@ -341,10 +361,8 @@ class KidAiReviewer # rubocop:disable Metrics/ClassLength -- most of it is the p
   end
 
   def check_configuration!
-    if @site.ai_api_base_url.blank?
-      raise Error, 'Die KI-Anbieter-URL ist in den Seiteneinstellungen nicht konfiguriert.'
-    end
-    raise Error, 'Der KI-API-Token ist in den Seiteneinstellungen nicht konfiguriert.' if @site.ai_api_token.blank?
-    raise Error, 'Das KI-Modell ist in den Seiteneinstellungen nicht konfiguriert.' if @site.ai_model.blank?
+    raise Error, 'The AI provider URL is not configured in the site settings.' if @site.ai_api_base_url.blank?
+    raise Error, 'The AI API token is not configured in the site settings.' if @site.ai_api_token.blank?
+    raise Error, 'The AI model is not configured in the site settings.' if @site.ai_model.blank?
   end
 end
