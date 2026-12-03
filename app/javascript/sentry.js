@@ -27,7 +27,7 @@ if (config && window.Sentry) {
     // Safari rejects the promises of a skipped cross-document view transition
     // (the crossfade in application.scss) without anything we could catch;
     // the navigation itself works, only the fade is skipped.
-    ignoreErrors: [/Skipping view transition/],
+    ignoreErrors: [/Skipping view transition/, /Zotero Connector/],
     // the signed-in user, only id and role (see the layout)
     initialScope: config.dataset.userId
       ? { user: { id: config.dataset.userId }, tags: { role: config.dataset.userRole } }
