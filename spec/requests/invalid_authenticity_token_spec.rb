@@ -13,7 +13,8 @@ describe 'A request with an invalid CSRF token' do
   end
 
   def post_with_stale_token
-    post user_session_path, params: { authenticity_token: 'stale', user: { email: 'someone@example.com', password: 'x' } }
+    post user_session_path,
+         params: { authenticity_token: 'stale', user: { email: 'someone@example.com', password: 'x' } }
   end
 
   it 'is reported and sent back to the login page' do
