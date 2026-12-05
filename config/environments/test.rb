@@ -52,4 +52,8 @@ Rails.application.configure do
 
   # Raise error when a before_action's only/except options reference missing actions.
   config.action_controller.raise_on_missing_callback_actions = true
+
+  # Raise when find_each & co. would ignore a scope's order (Kid and User
+  # have an ordering default_scope): add reorder(nil) before batching.
+  config.active_record.error_on_ignored_order = true
 end

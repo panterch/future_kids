@@ -25,7 +25,7 @@ class Teacher < User
   def self.conditionally_send_journals
     not_before = 1.day.ago
     logger.info "Beginning journal deliver run, refernce time #{not_before}"
-    Teacher.active.where(receive_journals: true).find_each do |teacher|
+    Teacher.active.where(receive_journals: true).reorder(nil).find_each do |teacher|
       logger.info "[#{teacher.id}] #{teacher.display_name}: checking journals"
       journals = teacher.todays_journals(not_before)
       if journals.empty?

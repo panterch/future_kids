@@ -62,7 +62,7 @@ class Reminder < ApplicationRecord
     # a kid that fails is logged and reported (Rails.error, i.e. Sentry), and
     # the run goes on with the others; the next run tries the kid again
     reminders_created_count =
-      Kid.find_each.count do |kid|
+      Kid.reorder(nil).find_each.count do |kid|
         conditionally_create_reminder_for_kid(time, kid)
       rescue StandardError => e
         logger.error("[#{kid.id}] reminder failed: #{e.class}: #{e.message}")

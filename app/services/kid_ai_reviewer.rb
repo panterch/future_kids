@@ -221,7 +221,7 @@ class KidAiReviewer # rubocop:disable Metrics/ClassLength -- most of it is the p
       return
     end
 
-    due = Kid.active.with_mentor.find_each.select(&:ai_review_due?)
+    due = Kid.active.with_mentor.reorder(nil).find_each.select(&:ai_review_due?)
     Rails.logger.info("KidAiReviewer: run started, #{due.size} kids due")
     reviewed = 0
     failed = due
