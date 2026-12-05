@@ -17,6 +17,11 @@ describe SitesController do
         .to match(/filename="futurekids-\d{4}-\d{2}-\d{2}-\d{2}-\d{2}\.xlsx"/)
     end
 
+    it 'redirects show in html to the site settings' do
+      get :show
+      expect(response).to redirect_to(edit_site_url)
+    end
+
     context 'update' do
       it 'saves the suggested school values' do
         put :update, params: { site: { school_districts: "Winterthur\nSchlieren", school_subdistricts: 'Uto' } }
