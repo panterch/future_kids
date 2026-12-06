@@ -3,16 +3,16 @@
 @import 'bootstrap/functions';
 
 // Karla (SIL OFL, https://fonts.google.com/specimen/Karla), vendored to
-// public/ rather than linked from Google Fonts -- same reasoning as the
-// teaser image below (dartsass-rails has no image-url) plus not wanting a
-// third-party font host resolving on every page load of an app that
-// otherwise makes no outside requests.
+// app/assets/fonts rather than linked from Google Fonts: an app that
+// otherwise makes no outside requests shouldn't resolve a third-party font
+// host on every page load. Plain url()s relative to application.css;
+// Propshaft rewrites them to the digested asset paths.
 @font-face {
   font-family: 'Karla';
   font-style: normal;
   font-weight: 400 700;
   font-display: swap;
-  src: url('/fonts/karla/karla-latin.woff2') format('woff2');
+  src: url('karla/karla-latin.woff2') format('woff2');
   unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA,
     U+02DC, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215;
 }
@@ -22,7 +22,7 @@
   font-style: normal;
   font-weight: 400 700;
   font-display: swap;
-  src: url('/fonts/karla/karla-latin-ext.woff2') format('woff2');
+  src: url('karla/karla-latin-ext.woff2') format('woff2');
   unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF,
     U+1E00-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
 }
@@ -34,7 +34,7 @@
   font-style: normal;
   font-weight: 500;
   font-display: swap;
-  src: url('/fonts/zilla-slab/zilla-slab-500-latin.woff2') format('woff2');
+  src: url('zilla-slab/zilla-slab-500-latin.woff2') format('woff2');
   unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA,
     U+02DC, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215;
 }
@@ -44,7 +44,7 @@
   font-style: normal;
   font-weight: 500;
   font-display: swap;
-  src: url('/fonts/zilla-slab/zilla-slab-500-latin-ext.woff2') format('woff2');
+  src: url('zilla-slab/zilla-slab-500-latin-ext.woff2') format('woff2');
   unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF,
     U+1E00-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
 }
@@ -54,7 +54,7 @@
   font-style: normal;
   font-weight: 600;
   font-display: swap;
-  src: url('/fonts/zilla-slab/zilla-slab-600-latin.woff2') format('woff2');
+  src: url('zilla-slab/zilla-slab-600-latin.woff2') format('woff2');
   unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA,
     U+02DC, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215;
 }
@@ -64,7 +64,7 @@
   font-style: normal;
   font-weight: 600;
   font-display: swap;
-  src: url('/fonts/zilla-slab/zilla-slab-600-latin-ext.woff2') format('woff2');
+  src: url('zilla-slab/zilla-slab-600-latin-ext.woff2') format('woff2');
   unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF,
     U+1E00-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
 }
@@ -287,10 +287,9 @@ p:has(+ .text-list) {
 #teaser {
   height: $header-height;
 
-  // Not image-url(): that's a Sprockets/sass-rails Sass function dartsass-rails
-  // doesn't provide. Vendored to a stable public/ path instead, same reasoning
-  // as the font files above.
-  background: var(--bs-body-bg) url("/images/teaser.jpg");
+  // Plain url(), not image-url() (Sprockets only): Propshaft rewrites it to
+  // the digested path of app/assets/images/teaser.jpg.
+  background: var(--bs-body-bg) url("teaser.jpg");
 }
 
 #nav {
