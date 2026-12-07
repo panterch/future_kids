@@ -14,18 +14,8 @@ class Comment < ApplicationRecord
   def initialize_default_values(current_user)
     self.created_by = current_user
     self.by ||= current_user.display_name
-    if (previous = previous_comment)
-      self.to_teacher = previous.to_teacher
-      self.to_secondary_teacher = previous.to_secondary_teacher
-      self.to_third_teacher = previous.to_third_teacher
-      self.to_principal = previous.to_principal
-    end
-    return unless current_user.is_a?(Teacher)
-
-    kid = journal.kid
-    self.to_teacher ||= (kid.teacher == current_user)
-    self.to_secondary_teacher ||= (kid.secondary_teacher == current_user)
-    self.to_third_teacher ||= (kid.third_teacher == current_user)
+    copy_recipients_from_previous_comment
+    address_writing_teacher(current_user) if current_user.is_a?(Teacher)
   end
 
   def display_name
@@ -47,28 +37,14 @@ class Comment < ApplicationRecord
   end
 
   def recipients
-    to = []
-    to << journal.mentor.email
-    kid = journal.kid
-    to << kid.admin&.email
-    to << kid.teacher&.email if to_teacher?
-    to << kid.secondary_teacher&.email if to_secondary_teacher?
-    to << kid.third_teacher&.email if to_third_teacher?
-    kid.school&.active_principals&.each { |p| to << p.email } if to_principal?
+    to = [journal.mentor.email, journal.kid.admin&.email, *addressed_teacher_emails, *addressed_principal_emails]
 
     # do not send emails out to the original creator
-    to.delete(created_by.try(:email))
-
-    to.compact!
+    to = to.compact - [created_by&.email]
 
     # guard against the edge case where no receiver at all for the email
     # is left at all
-    if to.empty?
-      fallback_email = Site.load.comment_bcc.presence || NotificationsMailer.default_email
-      to << fallback_email
-    end
-
-    to
+    to.presence || [fallback_recipient]
   end
 
   human_text_attributes :body
@@ -77,5 +53,47 @@ class Comment < ApplicationRecord
 
   def send_notification
     NotificationsMailer.comment_created(self).deliver_now
+  end
+
+  private
+
+  # a new comment goes to the same people as the last one on the journal
+  def copy_recipients_from_previous_comment
+    previous = previous_comment
+    return unless previous
+
+    self.to_teacher = previous.to_teacher
+    self.to_secondary_teacher = previous.to_secondary_teacher
+    self.to_third_teacher = previous.to_third_teacher
+    self.to_principal = previous.to_principal
+  end
+
+  # a teacher writing a comment is addressed in their own role, so they get
+  # the notifications of later comments too
+  def address_writing_teacher(teacher)
+    kid = journal.kid
+    self.to_teacher ||= (kid.teacher == teacher)
+    self.to_secondary_teacher ||= (kid.secondary_teacher == teacher)
+    self.to_third_teacher ||= (kid.third_teacher == teacher)
+  end
+
+  def addressed_teacher_emails
+    kid = journal.kid
+    teachers = []
+    teachers << kid.teacher if to_teacher?
+    teachers << kid.secondary_teacher if to_secondary_teacher?
+    teachers << kid.third_teacher if to_third_teacher?
+    teachers.compact.map(&:email)
+  end
+
+  def addressed_principal_emails
+    school = journal.kid.school
+    return [] unless to_principal? && school
+
+    school.active_principals.map(&:email)
+  end
+
+  def fallback_recipient
+    Site.load.comment_bcc.presence || NotificationsMailer.default_email
   end
 end
