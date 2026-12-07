@@ -90,6 +90,28 @@ describe Comment do
       @kid.update!(third_teacher: create(:teacher))
       expect(@comment.recipients).to eq([@kid.mentor.email])
     end
+
+    it 'adds the active principals of the kid school if requested' do
+      principal = create(:principal)
+      create(:principal, schools: principal.schools, inactive: true)
+      @kid.update!(school: principal.schools.first)
+      expect(@comment.recipients).to eq([@kid.mentor.email])
+
+      @comment.update(to_principal: true)
+      expect(@comment.recipients).to eq([@kid.mentor.email, principal.email])
+    end
+
+    it 'skips principals if requested but the kid has no school' do
+      @kid.update!(school: nil)
+      @comment.update(to_principal: true)
+      expect(@comment.recipients).to eq([@kid.mentor.email])
+    end
+
+    it 'falls back to the comment bcc when nobody else is left' do
+      @comment.created_by = @kid.mentor
+      Site.load.update!(comment_bcc: 'bcc@example.com', notifications_default_email: 'default@example.com')
+      expect(@comment.recipients).to eq(['bcc@example.com'])
+    end
   end
 
   context 'notification' do
