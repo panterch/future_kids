@@ -159,9 +159,10 @@ function register_autogrow_textareas() {
 
 // Flash messages close themselves after a few seconds. Only those: other
 // alerts (form error summaries, the document search's no-results hint)
-// carry information that has to stay on screen.
+// carry information that has to stay on screen. Alerts without .show are
+// already being closed by hand: closing them again fails once they are gone.
 function close_flash_alerts() {
-  document.querySelectorAll('#flash .alert').forEach(function(el) {
+  document.querySelectorAll('#flash .alert.show').forEach(function(el) {
     bootstrap.Alert.getOrCreateInstance(el).close();
   });
 }
