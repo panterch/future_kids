@@ -24,17 +24,11 @@ class Teacher < User
 
   def self.conditionally_send_journals
     not_before = 1.day.ago
-    logger.info "Beginning journal deliver run, refernce time #{not_before}"
+    logger.info "Beginning journal deliver run, reference time #{not_before}"
     Teacher.active.where(receive_journals: true).reorder(nil).find_each do |teacher|
-      logger.info "[#{teacher.id}] #{teacher.display_name}: checking journals"
       journals = teacher.todays_journals(not_before)
-      if journals.empty?
-        logger.info "[#{teacher.id}] #{teacher.display_name}: no new journals"
-        next
-      end
-      logger.info "[#{teacher.id}] #{teacher.display_name}: sending #{journals.size} journals"
-      # since this is run async from cron delivery can run instantly
-      NotificationsMailer.journals_created(teacher, journals).deliver_now
+      logger.info "Journal digest for teacher #{teacher.id}: #{journals.size} new journals"
+      NotificationsMailer.journals_created(teacher, journals).deliver_now if journals.any?
     end
   end
 

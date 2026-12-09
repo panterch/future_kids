@@ -6,7 +6,7 @@
 # Note that changes in the inspected code, or installation of new
 # versions of RuboCop, may require this file to be generated again.
 
-# Offense count: 16
+# Offense count: 15
 # Configuration parameters: AllowedMethods, AllowedPatterns, CountRepeatedAttributes, Max.
 Metrics/AbcSize:
   Exclude:
@@ -18,7 +18,6 @@ Metrics/AbcSize:
     - 'app/models/document_treeview.rb'
     - 'app/models/kid.rb'
     - 'app/models/reminder.rb'
-    - 'app/models/teacher.rb'
 
 # Offense count: 10
 # Configuration parameters: CountComments, Max, CountAsOne, AllowedMethods, AllowedPatterns, inherit_mode.
@@ -48,7 +47,7 @@ Metrics/CyclomaticComplexity:
     - 'app/controllers/kids_controller.rb'
     - 'app/controllers/mentors_controller.rb'
 
-# Offense count: 20
+# Offense count: 19
 # Configuration parameters: CountComments, Max, CountAsOne, AllowedMethods, AllowedPatterns.
 Metrics/MethodLength:
   Exclude:
@@ -61,7 +60,6 @@ Metrics/MethodLength:
     - 'app/models/document_treeview.rb'
     - 'app/models/kid.rb'
     - 'app/models/reminder.rb'
-    - 'app/models/teacher.rb'
 
 # Offense count: 1
 # Configuration parameters: CountComments, Max, CountAsOne.
