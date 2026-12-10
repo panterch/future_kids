@@ -102,6 +102,14 @@ describe School do
       expect(described_class.by_kind(:mentor).length).to eq(5)
     end
 
+    it 'sorts the schools for mentors by name across both kinds' do
+      described_class.delete_all
+      create(:school, name: 'C', school_kind: :high_school)
+      create(:school, name: 'A', school_kind: :gymnasium)
+      create(:school, name: 'B', school_kind: :high_school)
+      expect(described_class.by_kind(:mentor).map(&:name)).to eq(%w[A B C])
+    end
+
     it 'is only of primary schools for kids' do
       expect(described_class.by_kind(:kid).length).to eq(1)
     end
