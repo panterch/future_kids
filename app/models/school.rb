@@ -35,7 +35,7 @@ class School < ApplicationRecord
   def self.by_kind(role)
     case role
     when :mentor
-      high_school + gymnasium
+      where(school_kind: %i[high_school gymnasium])
     when :teacher, :kid
       primary_school
     end
