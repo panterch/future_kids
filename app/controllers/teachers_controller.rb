@@ -36,7 +36,7 @@ class TeachersController < ApplicationController
                when Principal then current_user.schools
                else []
                end
-    school_id = params.dig(:teacher, :school_id)
+    school_id = teacher_params[:school_id]
     return if school_id.blank? || @schools.map(&:id).include?(school_id.to_i)
 
     raise SecurityError, "User #{current_user.id} not allowed to change school_id to #{school_id}"
