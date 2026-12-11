@@ -120,6 +120,11 @@ describe TeachersController do
         expect(@teacher.reload.name).to eq('changed')
       end
 
+      it 'passes the school guard with a blank teacher param' do
+        put :update, params: { id: @teacher.id, teacher: '' }
+        expect(response).to be_redirect
+      end
+
       it 'cannot update its own school' do
         @original_school = @teacher.school
         @school = create(:school)
