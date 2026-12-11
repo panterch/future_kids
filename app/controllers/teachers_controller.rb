@@ -32,17 +32,14 @@ class TeachersController < ApplicationController
   # another school
   def load_and_constrain_schools
     @schools = case current_user
-               when Admin
-                 School.by_kind(:teacher)
-               when Principal
-                 current_user.schools
-               else
-                 []
+               when Admin then School.by_kind(:teacher)
+               when Principal then current_user.schools
+               else []
                end
-    return unless params[:teacher].present? && params[:teacher][:school_id].present?
-    return if @schools.map(&:id).include?(params[:teacher][:school_id].to_i)
+    school_id = params.dig(:teacher, :school_id)
+    return if school_id.blank? || @schools.map(&:id).include?(school_id.to_i)
 
-    raise SecurityError, "User #{current_user.id} not allowed to change school_id to #{params[:teacher][:school_id]}"
+    raise SecurityError, "User #{current_user.id} not allowed to change school_id to #{school_id}"
   end
 
   # inactive is write-protected by the global ApplicationController guard,
