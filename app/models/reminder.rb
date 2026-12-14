@@ -29,20 +29,16 @@ class Reminder < ApplicationRecord
   # method looks up when the meeting should have been held for the given kid
   # in the week of time and creates a reminder according to these settings
   def self.create_for(kid, time)
-    Reminder.create! do |r|
-      r.kid = kid
-      r.mentor = kid.mentor
-      r.secondary_mentor = kid.secondary_mentor
-      r.held_at = kid.calculate_meeting_time(time)
-      r.week = r.held_at.strftime('%U')
-      r.year = r.held_at.year
-      # the recipient of the reminder should be the active mentor
-      r.recipient = if kid.secondary_active? && kid.secondary_mentor
-                      kid.secondary_mentor.email
-                    else
-                      kid.mentor&.email
-                    end
-    end
+    held_at = kid.calculate_meeting_time(time)
+    create!(kid:, mentor: kid.mentor, secondary_mentor: kid.secondary_mentor,
+            held_at:, week: held_at.strftime('%U'), year: held_at.year,
+            recipient: recipient_for(kid))
+  end
+
+  # the recipient of the reminder should be the active mentor
+  def self.recipient_for(kid)
+    active = kid.secondary_active? && kid.secondary_mentor ? kid.secondary_mentor : kid.mentor
+    active&.email
   end
 
   # scans all kids and creates reminders for kids that meet the conditions
@@ -59,22 +55,12 @@ class Reminder < ApplicationRecord
     logger.info("Beginning reminder run, reference Date #{time}")
     logger.flush
 
-    # a kid that fails is logged and reported (Rails.error, i.e. Sentry), and
-    # the run goes on with the others; the next run tries the kid again
     reminders_created_count =
-      Kid.reorder(nil).find_each.count do |kid|
-        conditionally_create_reminder_for_kid(time, kid)
-      rescue StandardError => e
-        logger.error("[#{kid.id}] reminder failed: #{e.class}: #{e.message}")
-        Rails.error.report(e, severity: :error, context: { kid_id: kid.id })
-        false
-      end
+      Kid.reorder(nil).find_each.count { |kid| create_reminder_reporting_errors(time, kid) }
 
     # send out admin notification when reminders were created
-    if reminders_created_count.positive?
-      # since this is run async from cron delivery can run instantly
-      NotificationsMailer.reminders_created(reminders_created_count).deliver_now
-    end
+    # (run async from cron, so delivery can run instantly)
+    NotificationsMailer.reminders_created(reminders_created_count).deliver_now if reminders_created_count.positive?
 
     logger.info(
       "Created #{reminders_created_count} reminders, reference Date #{time}"
@@ -84,33 +70,44 @@ class Reminder < ApplicationRecord
     reminders_created_count
   end
 
+  # a kid that fails is logged and reported (Rails.error, i.e. Sentry), and
+  # the run goes on with the others; the next run tries the kid again
+  def self.create_reminder_reporting_errors(time, kid)
+    conditionally_create_reminder_for_kid(time, kid)
+  rescue StandardError => e
+    logger.error("[#{kid.id}] reminder failed: #{e.class}: #{e.message}")
+    Rails.error.report(e, severity: :error, context: { kid_id: kid.id })
+    false
+  end
+
   def self.conditionally_create_reminder_for_kid(time, kid)
     log_preamble = "[#{kid.id}] #{kid.display_name}: "
 
     logger.info("#{log_preamble} checking journal entries")
     logger.flush
 
-    log_message =
-      if !kid.journal_entry_due?(time)
-        'no entry due'
-      elsif kid.journal_entry_for_week(time)
-        'journal entry present'
-      elsif kid.reminder_entry_for_week(time)
-        'reminder entry present'
-      elsif kid.mentor.nil?
-        # a reminder belongs to the kid's mentor (reminders.mentor_id is NOT
-        # NULL): for a kid with only a secondary mentor creating one raises,
-        # which used to abort the whole run
-        'no mentor set'
-      else
-        reminder = Reminder.create_for(kid, time)
-        reminder_created = true
-        "created reminder [#{reminder.id}]"
-      end
+    reason = skip_reason(time, kid)
+    reminder = create_for(kid, time) unless reason
 
-    logger.info(log_preamble + log_message)
+    logger.info(log_preamble + (reason || "created reminder [#{reminder.id}]"))
     logger.flush
 
-    reminder_created
+    reminder
+  end
+
+  # why no reminder is needed (or possible) for the kid, nil if one is due
+  def self.skip_reason(time, kid)
+    if !kid.journal_entry_due?(time)
+      'no entry due'
+    elsif kid.journal_entry_for_week(time)
+      'journal entry present'
+    elsif kid.reminder_entry_for_week(time)
+      'reminder entry present'
+    elsif kid.mentor.nil?
+      # a reminder belongs to the kid's mentor (reminders.mentor_id is NOT
+      # NULL): for a kid with only a secondary mentor creating one raises,
+      # which used to abort the whole run
+      'no mentor set'
+    end
   end
 end
