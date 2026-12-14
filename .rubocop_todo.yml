@@ -14,7 +14,6 @@ Metrics/AbcSize:
     - 'app/controllers/kids_controller.rb'
     - 'app/controllers/mentors_controller.rb'
     - 'app/models/ability.rb'
-    - 'app/models/document_treeview.rb'
     - 'app/models/kid.rb'
     - 'app/models/reminder.rb'
 
@@ -55,7 +54,6 @@ Metrics/MethodLength:
     - 'app/controllers/mentors_controller.rb'
     - 'app/helpers/application_helper.rb'
     - 'app/models/ability.rb'
-    - 'app/models/document_treeview.rb'
     - 'app/models/kid.rb'
     - 'app/models/reminder.rb'
 

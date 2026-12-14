@@ -36,30 +36,10 @@ class DocumentTreeview
   # add all documents / links to the document efficient to the js formatted category
   def document_js_nodes
     js_nodes = category_js_nodes
-    documents = retrieve_documents
-    documents.each do |d|
-      categories = [d.category0, d.category1, d.category2, d.category3, d.category4, d.category5, d.category6,
-                    d.category7].compact
-      nodes = js_nodes
-      categories.each do |category|
-        nodes.each do |node|
-          if category == node[:text]
-            nodes = node[:nodes]
-            break
-          end
-        end
-      end
-      nodes << {
-        text: d.title,
-        href: Rails.application.routes.url_helpers.document_path(d),
-        documentId: d.id,
-        icon: 'book'
-      }
-      nodes.sort_by! do |node|
-        key = node[:nodes] ? '0folder' : '1doc' # prefer folders over documents
-        key += node[:text]
-        key
-      end
+    retrieve_documents.each do |document|
+      nodes = category_nodes_for(document, js_nodes)
+      nodes << document_node(document)
+      nodes.sort_by! { |node| "#{node[:nodes] ? '0folder' : '1doc'}#{node[:text]}" } # folders before documents
     end
     js_nodes
   end
@@ -77,5 +57,26 @@ class DocumentTreeview
     hash[cur_key] = cur_hash = {} if cur_hash.nil?
     a_to_h(arr, cur_hash)
     hash
+  end
+
+  private
+
+  # the list of nodes the document belongs into: walks down the category path
+  def category_nodes_for(document, js_nodes)
+    nodes = js_nodes
+    CATEGORIES.filter_map { |category| document[category] }.each do |category|
+      folder = nodes.find { |node| node[:text] == category }
+      nodes = folder[:nodes] if folder
+    end
+    nodes
+  end
+
+  def document_node(document)
+    {
+      text: document.title,
+      href: Rails.application.routes.url_helpers.document_path(document),
+      documentId: document.id,
+      icon: 'book'
+    }
   end
 end
