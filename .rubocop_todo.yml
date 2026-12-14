@@ -16,7 +16,6 @@ Metrics/AbcSize:
     - 'app/models/ability.rb'
     - 'app/models/document_treeview.rb'
     - 'app/models/kid.rb'
-    - 'app/models/reminder.rb'
 
 # Offense count: 10
 # Configuration parameters: CountComments, Max, CountAsOne, AllowedMethods, AllowedPatterns, inherit_mode.
@@ -57,7 +56,6 @@ Metrics/MethodLength:
     - 'app/models/ability.rb'
     - 'app/models/document_treeview.rb'
     - 'app/models/kid.rb'
-    - 'app/models/reminder.rb'
 
 # Offense count: 1
 # Configuration parameters: CountComments, Max, CountAsOne.
