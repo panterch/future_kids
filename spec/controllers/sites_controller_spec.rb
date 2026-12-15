@@ -17,6 +17,12 @@ describe SitesController do
         .to match(/filename="futurekids-\d{4}-\d{2}-\d{2}-\d{2}-\d{2}\.xlsx"/)
     end
 
+    it 'renders xlsx with mentors' do
+      create(:mentor)
+      get :show, format: 'xlsx'
+      expect(response).to be_successful
+    end
+
     it 'redirects show in html to the site settings' do
       get :show
       expect(response).to redirect_to(edit_site_url)

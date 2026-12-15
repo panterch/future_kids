@@ -36,13 +36,16 @@ class Journal < ApplicationRecord
   human_time_attributes :start_at, :end_at
   human_rails_enum_attributes :meeting_type
 
+  # minutes of the coaching entry below
+  COACHING_DURATION = 60
+
   # there is a default entry per month which represents the administrative
   # costs.
   #
   # This is display only yet.
   def self.coaching_entry(mentor, month, year)
     held_at = Date.new(year.to_i, month.to_i).end_of_month
-    Journal.new(mentor: mentor, held_at: held_at, duration: 60)
+    Journal.new(mentor: mentor, held_at: held_at, duration: COACHING_DURATION)
   end
 
   protected

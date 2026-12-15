@@ -10,6 +10,7 @@ class SitesController < ApplicationController
 
     @kids = Kid.includes(:school, :teacher, :mentor, :secondary_mentor, :admin)
     @mentors = Mentor.includes(:school, :schools, :kids, :secondary_kids)
+    @durations_last_month = Mentor.total_durations_last_month_with_coaching
     @kid_mentor_relations = KidMentorRelation.includes(:kid, :mentor, :school)
     @journals = Journal.includes(:kid, :mentor)
     @reviews = Review.includes(:kid)
