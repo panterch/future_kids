@@ -42,11 +42,15 @@ class Mentor < User
     journals.sum(:duration)
   end
 
-  def total_duration_last_month_with_coaching
+  # minutes of last month's journals plus the monthly coaching entry, by
+  # mentor id (mentors without journals get the coaching entry alone). One
+  # query for all mentors, for the export
+  def self.total_durations_last_month_with_coaching
     last_month = Time.zone.today - 1.month
-    journals = self.journals.where(year: last_month.year, month: last_month.month).to_a
-    journals << Journal.coaching_entry(self, last_month.month, last_month.year)
-    journals.sum(&:duration)
+    coaching = Journal::COACHING_DURATION
+    durations = Journal.reorder(nil).where(year: last_month.year, month: last_month.month)
+                       .group(:mentor_id).sum(:duration)
+    Hash.new(coaching).merge!(durations.transform_values { |minutes| minutes + coaching })
   end
 
   def month_count

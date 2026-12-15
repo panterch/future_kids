@@ -91,7 +91,12 @@ describe Mentor do
 
     it 'sums up last months duration' do
       # sum of journal entries + coaching
-      expect(@mentor.total_duration_last_month_with_coaching).to eq(180)
+      expect(described_class.total_durations_last_month_with_coaching[@mentor.id]).to eq(180)
+    end
+
+    it 'counts only the coaching entry for a mentor without journals last month' do
+      other = create(:mentor)
+      expect(described_class.total_durations_last_month_with_coaching[other.id]).to eq(60)
     end
   end
 

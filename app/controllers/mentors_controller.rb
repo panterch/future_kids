@@ -25,6 +25,7 @@ class MentorsController < ApplicationController
       # preload, not includes: the filters join kids (e.g. by meeting day),
       # and includes would then load only the kids that match the filter
       @mentors = @mentors.preload(:school, :schools, :kids, :secondary_kids)
+      @durations_last_month = Mentor.total_durations_last_month_with_coaching
       render xlsx: 'index', filename: "mentors-#{Time.current.strftime('%Y-%m-%d-%H-%M')}.xlsx"
     # when only one record is present, show it immediately. this is not for
     # admins, since they could have no chance to alter their filter settings in
