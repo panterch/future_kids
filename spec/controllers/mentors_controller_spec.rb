@@ -9,6 +9,11 @@ describe MentorsController do
       sign_in @mentor
     end
 
+    it 'goes straight to the only mentor in the index' do
+      get :index
+      expect(response).to redirect_to(mentor_path(@mentor))
+    end
+
     context 'show' do
       before do
         @journal = create(:journal, mentor: @mentor, held_at: '2011-01-01')
@@ -148,6 +153,12 @@ describe MentorsController do
         create(:mentor)
         get :index
         expect(assigns(:mentors).size).to eq(2)
+      end
+
+      it 'lists a single mentor instead of redirecting to it' do
+        get :index
+        expect(response).to be_successful
+        expect(assigns(:mentors)).to eq([@mentor])
       end
 
       it 'excludes inactive mentors' do

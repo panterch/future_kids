@@ -12,7 +12,6 @@ Metrics/AbcSize:
   Exclude:
     - 'app/controllers/application_controller.rb'
     - 'app/controllers/kids_controller.rb'
-    - 'app/controllers/mentors_controller.rb'
     - 'app/models/ability.rb'
     - 'app/models/kid.rb'
 
@@ -42,7 +41,6 @@ Metrics/ClassLength:
 Metrics/CyclomaticComplexity:
   Exclude:
     - 'app/controllers/kids_controller.rb'
-    - 'app/controllers/mentors_controller.rb'
 
 # Offense count: 19
 # Configuration parameters: CountComments, Max, CountAsOne, AllowedMethods, AllowedPatterns.
@@ -50,7 +48,6 @@ Metrics/MethodLength:
   Exclude:
     - 'app/controllers/application_controller.rb'
     - 'app/controllers/kids_controller.rb'
-    - 'app/controllers/mentors_controller.rb'
     - 'app/helpers/application_helper.rb'
     - 'app/models/ability.rb'
     - 'app/models/kid.rb'
@@ -66,4 +63,3 @@ Metrics/ModuleLength:
 Metrics/PerceivedComplexity:
   Exclude:
     - 'app/controllers/kids_controller.rb'
-    - 'app/controllers/mentors_controller.rb'

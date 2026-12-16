@@ -20,17 +20,13 @@ class MentorsController < ApplicationController
     # instead of two queries per mentor
     @mentors = @mentors.with_attached_photo
 
-    if current_user.is_a?(Admin) && params[:format] == 'xlsx'
-      # the export lists every mentor's school, kids and their schools.
-      # preload, not includes: the filters join kids (e.g. by meeting day),
-      # and includes would then load only the kids that match the filter
-      @mentors = @mentors.preload(:school, :schools, :kids, :secondary_kids)
-      @durations_last_month = Mentor.total_durations_last_month_with_coaching
-      render xlsx: 'index', filename: "mentors-#{Time.current.strftime('%Y-%m-%d-%H-%M')}.xlsx"
+    admin = current_user.is_a?(Admin)
+    return render_xlsx if admin && params[:format] == 'xlsx'
+
     # when only one record is present, show it immediately. this is not for
     # admins, since they could have no chance to alter their filter settings in
     # some cases
-    elsif !current_user.is_a?(Admin) && @mentors.one?
+    if !admin && @mentors.one?
       redirect_to @mentors.first
     else
       respond_with @mentors
@@ -42,18 +38,28 @@ class MentorsController < ApplicationController
     # given year / month
     @year =  (params[:year] || Time.zone.today.year).to_i
     @month = (params[:month] || Time.zone.today.month).to_i
-    @journals = @mentor.journals.where(month: @month, year: @year).includes(:kid)
-
-    # decouple journals from database to allow adding the virtual record
-    # below and use Enumerables sum instead of ARs sum in view
-    @journals = @journals.to_a
-
-    # per default a coaching entry is added for each month
-    @journals << Journal.coaching_entry(@mentor, @month, @year)
+    @journals = journals_with_coaching_entry
     respond_with @mentor
   end
 
   private
+
+  def render_xlsx
+    # the export lists every mentor's school, kids and their schools.
+    # preload, not includes: the filters join kids (e.g. by meeting day),
+    # and includes would then load only the kids that match the filter
+    @mentors = @mentors.preload(:school, :schools, :kids, :secondary_kids)
+    @durations_last_month = Mentor.total_durations_last_month_with_coaching
+    render xlsx: 'index', filename: "mentors-#{Time.current.strftime('%Y-%m-%d-%H-%M')}.xlsx"
+  end
+
+  # the journals of @month/@year plus the coaching entry that is added for
+  # each month. An array, not a relation: the coaching entry isn't stored, and
+  # the view sums the durations with Enumerable#sum
+  def journals_with_coaching_entry
+    journals = @mentor.journals.where(month: @month, year: @year).includes(:kid).to_a
+    journals << Journal.coaching_entry(@mentor, @month, @year)
+  end
 
   def mentor_params
     return {} if params[:mentor].blank?
