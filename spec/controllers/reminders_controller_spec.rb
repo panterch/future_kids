@@ -46,6 +46,18 @@ describe RemindersController do
     expect_access_denied { get :index }
   end
 
+  it 'logs the denied access with the request details' do
+    mentor = create(:mentor)
+    sign_in mentor
+    allow(Rails.logger).to receive(:warn)
+
+    get :index
+
+    expect(Rails.logger).to have_received(:warn).with(
+      "Access denied: controller=reminders, action=index, user=#{mentor.id}, subject=Class"
+    )
+  end
+
   it 'does not allow mentors to destroy reminders' do
     sign_in create(:mentor)
     reminder = create(:reminder)

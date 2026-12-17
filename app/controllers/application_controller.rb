@@ -58,11 +58,7 @@ class ApplicationController < ActionController::Base
 
   def handle_access_denied(exception)
     Rails.logger.warn(
-      'Access denied: ' \
-      "user=#{current_user&.id}, " \
-      "controller=#{controller_name}, " \
-      "action=#{action_name}, " \
-      "subject=#{exception.subject.class}"
+      "Access denied: #{request_log_details(user: current_user&.id, subject: exception.subject.class)}"
     )
     redirect_to root_url, alert: t('flash.access_denied')
   end
