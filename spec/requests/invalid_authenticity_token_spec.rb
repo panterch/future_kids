@@ -32,6 +32,17 @@ describe 'A request with an invalid CSRF token' do
     )
   end
 
+  it 'is logged with the request details' do
+    allow(Rails.logger).to receive(:error)
+
+    post_with_stale_token
+
+    expect(Rails.logger).to have_received(:error).with(
+      'CSRF token validation failed: controller=sessions, action=create, User-Agent=, ' \
+      'authenticated=false, session_empty=true, has_remember_token=false'
+    )
+  end
+
   # sentry-rails excludes InvalidAuthenticityToken by default
   describe 'in Sentry' do
     include Sentry::TestHelper

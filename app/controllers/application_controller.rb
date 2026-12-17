@@ -37,24 +37,23 @@ class ApplicationController < ActionController::Base
   # tab), others point to lost session cookies, which the context tells apart.
   # The user is sent back to the login page instead of an error page.
   def handle_invalid_token(exception)
+    report_invalid_token(exception)
+    reset_session
+    redirect_to new_user_session_path, alert: t('flash.session_expired')
+  end
+
+  def report_invalid_token(exception)
     context = {
       authenticated: user_signed_in?,
       session_empty: session.to_hash.empty?,
-      has_remember_token: cookies[:remember_user_token].present?
+      has_remember_token: remember_token?
     }
     Rails.logger.error(
-      'CSRF token validation failed: ' \
-      "controller=#{controller_name}, action=#{action_name}, User-Agent=#{request.user_agent}, " \
-      "#{context.map { |key, value| "#{key}=#{value}" }.join(', ')}"
+      "CSRF token validation failed: #{request_log_details('User-Agent': request.user_agent, **context)}"
     )
     # sentry-rails drops InvalidAuthenticityToken by default (its
     # excluded_exceptions), the hint lets this report through
     Rails.error.report(exception, severity: :error, context: context.merge(hint: { ignore_exclusions: true }))
-
-    # Clear the session and redirect back to login with a helpful message
-    reset_session
-    flash[:alert] = t('flash.session_expired')
-    redirect_to new_user_session_path
   end
 
   def handle_access_denied(exception)
@@ -68,23 +67,31 @@ class ApplicationController < ActionController::Base
     redirect_to root_url, alert: t('flash.access_denied')
   end
 
+  # Log warning if session is empty for authenticated user
   def detect_empty_session
     # Skip for non-authenticated actions
     return true unless user_signed_in?
     # Skip for sessions controller to avoid noise
     return true if controller_name == 'sessions'
+    return unless empty_session?
 
-    # Log warning if session is empty for authenticated user
-    return unless session.to_hash.empty? || session.to_hash.keys == ['session_id']
+    details = request_log_details(IP: request.remote_ip, 'User-Agent': request.user_agent,
+                                  has_remember_token: remember_token?)
+    Rails.logger.warn("Empty session detected for authenticated user: #{details}")
+  end
 
-    Rails.logger.warn(
-      'Empty session detected for authenticated user: ' \
-      "controller=#{controller_name}, " \
-      "action=#{action_name}, " \
-      "IP=#{request.remote_ip}, " \
-      "User-Agent=#{request.user_agent}, " \
-      "has_remember_token=#{cookies[:remember_user_token].present?}"
-    )
+  # nothing in the session but (at most) its id
+  def empty_session?
+    (session.to_hash.keys - ['session_id']).empty?
+  end
+
+  def remember_token?
+    cookies[:remember_user_token].present?
+  end
+
+  # "controller=kids, action=show, key=value, ..." for the log lines above
+  def request_log_details(**details)
+    { controller: controller_name, action: action_name, **details }.map { |key, value| "#{key}=#{value}" }.join(', ')
   end
 
   # rate_limit callback - the default raises TooManyRequests, which renders an
