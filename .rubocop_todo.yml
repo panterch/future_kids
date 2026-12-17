@@ -10,7 +10,6 @@
 # Configuration parameters: AllowedMethods, AllowedPatterns, CountRepeatedAttributes, Max.
 Metrics/AbcSize:
   Exclude:
-    - 'app/controllers/application_controller.rb'
     - 'app/controllers/kids_controller.rb'
     - 'app/models/ability.rb'
     - 'app/models/kid.rb'
@@ -46,7 +45,6 @@ Metrics/CyclomaticComplexity:
 # Configuration parameters: CountComments, Max, CountAsOne, AllowedMethods, AllowedPatterns.
 Metrics/MethodLength:
   Exclude:
-    - 'app/controllers/application_controller.rb'
     - 'app/controllers/kids_controller.rb'
     - 'app/helpers/application_helper.rb'
     - 'app/models/ability.rb'
