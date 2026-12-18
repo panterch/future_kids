@@ -46,7 +46,6 @@ Metrics/CyclomaticComplexity:
 Metrics/MethodLength:
   Exclude:
     - 'app/controllers/kids_controller.rb'
-    - 'app/helpers/application_helper.rb'
     - 'app/models/ability.rb'
     - 'app/models/kid.rb'
 

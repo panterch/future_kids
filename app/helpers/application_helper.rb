@@ -240,23 +240,7 @@ module ApplicationHelper
   end
 
   def nav_link(model_name_or_link_text, link_path = nil, icon_name: nil)
-    # convenience interpolation: when a symbol is submitted to
-    # this method it tries to automatically extrapolate the link
-    # text and path
-    if link_path.blank?
-      model_name = model_name_or_link_text.to_s
-      begin
-        # prefer specific menu entries under nav scope and use activerecord
-        # model name as fallback
-        link_text = I18n.translate!(model_name, scope: :nav)
-      rescue I18n::MissingTranslationData
-        link_text = I18n.t(model_name, scope: 'activerecord.models')
-      end
-      link_path = url_for(controller: model_name.pluralize, action: :index,
-                          only_path: true)
-    else
-      link_text = model_name_or_link_text
-    end
+    link_text, link_path = nav_link_text_and_path(model_name_or_link_text, link_path)
     link_text = icon_text(icon_name, link_text) if icon_name
     # active state when link corresponds with current page
     # (first test for request is to make testing easier)
@@ -266,6 +250,24 @@ module ApplicationHelper
               class: ['nav-link', active ? 'active' : nil].compact.join(' '),
               **(active ? { 'aria-current' => 'page' } : {})
     end
+  end
+
+  # convenience interpolation: when a symbol is submitted to nav_link it
+  # tries to automatically extrapolate the link text and path
+  def nav_link_text_and_path(model_name_or_link_text, link_path)
+    return [model_name_or_link_text, link_path] if link_path.present?
+
+    model_name = model_name_or_link_text.to_s
+    [nav_link_text(model_name),
+     url_for(controller: model_name.pluralize, action: :index, only_path: true)]
+  end
+
+  # prefer specific menu entries under nav scope and use activerecord
+  # model name as fallback
+  def nav_link_text(model_name)
+    I18n.translate!(model_name, scope: :nav)
+  rescue I18n::MissingTranslationData
+    I18n.t(model_name, scope: 'activerecord.models')
   end
 
   # The labels of the set boolean fields, one per line -- blank when none is
