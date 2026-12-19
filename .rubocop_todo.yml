@@ -11,7 +11,6 @@
 Metrics/AbcSize:
   Exclude:
     - 'app/controllers/kids_controller.rb'
-    - 'app/models/ability.rb'
     - 'app/models/kid.rb'
 
 # Offense count: 10
@@ -28,11 +27,12 @@ Metrics/BlockLength:
     - 'config/initializers/simple_form.rb'
     - 'config/routes.rb'
 
-# Offense count: 2
+# Offense count: 3
 # Configuration parameters: CountComments, Max, CountAsOne.
 Metrics/ClassLength:
   Exclude:
     - 'app/controllers/kids_controller.rb'
+    - 'app/models/ability.rb'
     - 'app/models/kid.rb'
 
 # Offense count: 2
@@ -46,7 +46,6 @@ Metrics/CyclomaticComplexity:
 Metrics/MethodLength:
   Exclude:
     - 'app/controllers/kids_controller.rb'
-    - 'app/models/ability.rb'
     - 'app/models/kid.rb'
 
 # Offense count: 1
