@@ -1,5 +1,8 @@
 import { Controller } from "@hotwired/stimulus";
 
+// lower case and without accents, so that "muller" finds "Müller"
+const normalize = (text) => text.normalize("NFD").replace(/\p{Diacritic}/gu, "").toLowerCase().trim();
+
 // The menu of the mentor picker: opening, searching and the keyboard. Picking
 // and removing a mentor are submit buttons and need no script.
 export default class extends Controller {
@@ -13,9 +16,9 @@ export default class extends Controller {
   }
 
   filter() {
-    const term = this.searchTarget.value.trim().toLowerCase();
+    const term = normalize(this.searchTarget.value);
     this.optionTargets.forEach((option) => {
-      option.hidden = !option.textContent.toLowerCase().includes(term);
+      option.hidden = !normalize(option.textContent).includes(term);
     });
     this.emptyTarget.hidden = this.visibleOptions.length > 0;
     this.menuTarget.hidden = false;

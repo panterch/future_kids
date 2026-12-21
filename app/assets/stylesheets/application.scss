@@ -773,6 +773,11 @@ html {
   .mentor-color {
     background-color: hsla(var(--mentor-hue), 70%, 90%, 0.5);
     color: hsl(var(--mentor-hue), 90%, 20%);
+
+    [data-bs-theme='dark'] & {
+      background-color: hsla(var(--mentor-hue), 60%, 30%, 0.5);
+      color: hsl(var(--mentor-hue), 80%, 80%);
+    }
   }
 
   .mentor-picker {
@@ -784,9 +789,9 @@ html {
     align-items: center;
     min-height: 62px;
     padding-right: 5px;
-    border: 1px solid #ccc;
+    border: 1px solid var(--bs-border-color);
     border-radius: 4px;
-    background-color: #fff;
+    background-color: var(--bs-body-bg);
     cursor: text;
 
     &:focus-within {
@@ -840,26 +845,26 @@ html {
     background: none;
 
     &::placeholder {
-      color: #aaa;
+      color: var(--bs-secondary-color);
     }
   }
 
   .mentor-picker-clear {
     padding: 0 4px;
-    color: #999;
+    color: var(--bs-secondary-color);
     font-size: 18px;
     line-height: 1;
     text-decoration: none;
 
     &:hover {
-      color: #d0021b;
+      color: var(--bs-danger);
     }
   }
 
   .mentor-picker-arrow {
     margin: 0 5px;
     border: 5px solid transparent;
-    border-top-color: #999;
+    border-top-color: var(--bs-secondary-color);
     border-bottom-width: 0;
     cursor: pointer;
   }
@@ -876,9 +881,9 @@ html {
     max-height: 200px;
     margin-top: -1px;
     overflow-y: auto;
-    border: 1px solid #ccc;
+    border: 1px solid var(--bs-border-color);
     border-radius: 0 0 4px 4px;
-    background-color: #fff;
+    background-color: var(--bs-body-bg);
 
     button {
       display: block;
@@ -895,13 +900,17 @@ html {
       &:focus {
         outline: 0;
         background-color: hsla(var(--mentor-hue), 70%, 80%, 0.5);
+
+        [data-bs-theme='dark'] & {
+          background-color: hsla(var(--mentor-hue), 60%, 45%, 0.5);
+        }
       }
     }
   }
 
   .mentor-picker-empty {
     padding: 8px 10px;
-    color: #999;
+    color: var(--bs-secondary-color);
   }
 
   .timetable {
@@ -1000,6 +1009,11 @@ html {
 
     .cell-mentor {
       opacity: 0.3;
+
+      // :where adds no specificity, .kid-available above still wins
+      :where([data-bs-theme='dark']) & {
+        opacity: 0.45;
+      }
 
       position: relative;
       overflow: visible;

@@ -62,7 +62,8 @@ class MentorSelection
   def hue_index(mentor)
     @positions ||= Mentor.active.reorder(:id).ids.each_with_index.to_h
     total = @positions.size
-    position = @positions.fetch(mentor.id)
+    # 0 for a mentor set inactive by someone else since matching was loaded
+    position = @positions.fetch(mentor.id, 0)
     position += total if position.odd?
     (position / 2 * HUES / total.to_f).round % HUES
   end

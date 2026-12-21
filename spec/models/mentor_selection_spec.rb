@@ -82,5 +82,12 @@ describe MentorSelection do
       expect(hues).to all(be_between(0, MentorSelection::HUES - 1))
       expect(described_class.new(sex: 'female').hue_index(mentors[7])).to eq(hues[7])
     end
+
+    it 'copes with a mentor set inactive in the meantime' do
+      selection = described_class.new
+      selection.matching
+      mentors.first.update!(inactive: true)
+      expect { selection.hue_index(mentors.first) }.not_to raise_error
+    end
   end
 end

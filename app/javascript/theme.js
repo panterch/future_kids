@@ -2,9 +2,8 @@
 
 // Mirrors the resolution order of the inline no-flash script in
 // application.html.haml's <head> (that one is duplicated as a plain string
-// there since importmap modules aren't available that early). Pages that
-// opt out via `content_for :force_light_theme` render without this menu
-// and without the inline script, so this only ever runs on themeable pages.
+// there since importmap modules aren't available that early). The menu is
+// only there for signed-in users.
 export function register_theme_toggle() {
   var options = document.querySelectorAll('.theme-option');
   if (!options.length) return;

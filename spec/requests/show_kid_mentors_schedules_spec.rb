@@ -238,6 +238,13 @@ feature 'Kid Mentor planning', :js do
           end
         end
 
+        it 'finds a name with accents without typing them' do
+          create(:mentor, prename: 'Zoé', name: 'Müller')
+          visit show_kid_mentors_schedules_kid_path(kid)
+          find('.mentor-picker-search').send_keys('muller zoe')
+          expect(find('.mentor-picker-menu')).to have_text 'Müller Zoé'
+        end
+
         it 'offers a removed mentor last and marks it as seen' do
           within('.mentors-display-filter') do
             find('button[aria-label="Haller Frederik entfernen"]').click
@@ -336,6 +343,19 @@ feature 'Kid Mentor planning', :js do
           end
         end
       end
+    end
+
+    it 'follows the chosen color scheme' do
+      background = lambda do
+        page.evaluate_script("getComputedStyle(document.querySelector('.mentor-chip')).backgroundColor")
+      end
+      page.execute_script("localStorage.setItem('theme', 'light')")
+      page.refresh
+      light = background.call
+      page.execute_script("localStorage.setItem('theme', 'dark')")
+      page.refresh
+      expect(page).to have_css('html[data-bs-theme="dark"] .mentor-chip')
+      expect(background.call).not_to eq(light)
     end
 
     it 'leads to the login page when the session has expired' do
@@ -514,6 +534,20 @@ feature 'Kid Mentor planning', :js do
     end
   end
 
+  describe 'saving the form above the timetable' do
+    scenario 'replaces and clears the mentors of a kid that has both' do
+      kid.update!(mentor: mentor_frederik, secondary_mentor: mentor_max)
+      visit show_kid_mentors_schedules_kid_path(id: kid.id)
+
+      select 'Koller, Sarah', from: 'kid_mentor_id'
+      select '', from: 'kid_secondary_mentor_id'
+      click_button 'Speichern'
+
+      expect(page).to have_current_path(kid_path(kid))
+      expect(kid.reload).to have_attributes(mentor: mentor_sarah, secondary_mentor: nil)
+    end
+  end
+
   describe 'meeting time outside the 30 minute grid' do
     background do
       kid.update!(meeting_day: 2, meeting_start_at: '18:00')
@@ -525,7 +559,7 @@ feature 'Kid Mentor planning', :js do
         expect(page).to have_select('kid_meeting_start_at', selected: '18:00')
       end
 
-      page.execute_script("document.getElementById('kid_form').submit()")
+      click_button 'Speichern'
 
       expect(page).to have_current_path(kid_path(kid))
       expect(kid.reload.meeting_start_at.strftime('%H:%M')).to eq('18:00')

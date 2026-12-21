@@ -12,10 +12,9 @@
     .col-sm-6
       = form.input :meeting_start_at, collection: meeting_time_collection(@kid.human_meeting_start_at),
         selected: @kid.human_meeting_start_at, include_blank: true, wrapper: :horizontal_select_narrow_label
-  .d-none
-    = form.submit
+  .text-end.mb-3
+    = button_tag icon_text('save', 'Speichern'), type: 'submit', class: 'btn btn-primary'
 
-- content_for :force_light_theme, true
 #kid-mentor-schedules.kid-mentor-schedules
   -# every change of the filters or the picker is a GET of this page, of which
   -# Turbo takes over the frame only. The URL follows, so a reload keeps them
