@@ -164,17 +164,20 @@ class KidsController < ApplicationController
   def intercept_school_id
     return if current_user.is_a?(Admin)
 
-    school_id = params[:kid] && params[:kid][:school_id]
-    return if school_id.blank?
+    # a blank or null school_id is checked too: it would unassign the kid
+    return unless params[:kid]&.key?(:school_id)
 
-    valid_school_ids = []
-    if current_user.is_a?(Principal)
-      valid_school_ids = current_user.schools.map(&:id)
-    elsif current_user.is_a?(Teacher)
-      valid_school_ids = [current_user.school_id]
+    school_id = params[:kid][:school_id]
+    return if permitted_school_ids.include?(school_id)
+
+    raise SecurityError, "User #{current_user.id} not allowed to change school_id to #{school_id.inspect}"
+  end
+
+  def permitted_school_ids
+    case current_user
+    when Principal then current_user.schools.map { |school| school.id.to_s }
+    when Teacher then [current_user.school_id&.to_s].compact
+    else []
     end
-    return if valid_school_ids.map(&:to_s).include?(school_id)
-
-    raise SecurityError, "User #{current_user.id} not allowed to change school_id to #{school_id}"
   end
 end

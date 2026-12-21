@@ -6,14 +6,11 @@
 # Note that changes in the inspected code, or installation of new
 # versions of RuboCop, may require this file to be generated again.
 
-# Offense count: 15
 # Configuration parameters: AllowedMethods, AllowedPatterns, CountRepeatedAttributes, Max.
 Metrics/AbcSize:
   Exclude:
-    - 'app/controllers/kids_controller.rb'
     - 'app/models/kid.rb'
 
-# Offense count: 10
 # Configuration parameters: CountComments, Max, CountAsOne, AllowedMethods, AllowedPatterns, inherit_mode.
 # AllowedMethods: refine
 Metrics/BlockLength:
@@ -27,7 +24,6 @@ Metrics/BlockLength:
     - 'config/initializers/simple_form.rb'
     - 'config/routes.rb'
 
-# Offense count: 3
 # Configuration parameters: CountComments, Max, CountAsOne.
 Metrics/ClassLength:
   Exclude:
@@ -35,27 +31,13 @@ Metrics/ClassLength:
     - 'app/models/ability.rb'
     - 'app/models/kid.rb'
 
-# Offense count: 2
-# Configuration parameters: AllowedMethods, AllowedPatterns, Max.
-Metrics/CyclomaticComplexity:
-  Exclude:
-    - 'app/controllers/kids_controller.rb'
-
-# Offense count: 19
 # Configuration parameters: CountComments, Max, CountAsOne, AllowedMethods, AllowedPatterns.
 Metrics/MethodLength:
   Exclude:
     - 'app/controllers/kids_controller.rb'
     - 'app/models/kid.rb'
 
-# Offense count: 1
 # Configuration parameters: CountComments, Max, CountAsOne.
 Metrics/ModuleLength:
   Exclude:
     - 'app/helpers/application_helper.rb'
-
-# Offense count: 2
-# Configuration parameters: AllowedMethods, AllowedPatterns, Max.
-Metrics/PerceivedComplexity:
-  Exclude:
-    - 'app/controllers/kids_controller.rb'

@@ -371,6 +371,22 @@ describe KidsController do
         end.to raise_error(SecurityError)
       end
 
+      it 'does not allow unassigning the school with a blank id' do
+        kid = create(:kid, teacher: @teacher, school: @school)
+        expect do
+          put :update, params: { id: kid.id, kid: { school_id: '' } }
+        end.to raise_error(SecurityError)
+        expect(kid.reload.school).to eq(@school)
+      end
+
+      it 'does not allow unassigning the school with a null id' do
+        kid = create(:kid, teacher: @teacher, school: @school)
+        expect do
+          put :update, params: { id: kid.id, kid: { school_id: nil } }, as: :json
+        end.to raise_error(SecurityError)
+        expect(kid.reload.school).to eq(@school)
+      end
+
       it 'does not allow reassigning the mentor' do
         kid = create(:kid, teacher: @teacher, school: @school)
         expect do
