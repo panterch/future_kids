@@ -8,6 +8,12 @@ class Mentor < User
   filter_scope :filter_by_school_id, ->(id) { joins(:kids).where(kids: { school_id: id.to_i }).distinct }
   filter_scope :filter_by_availability, ->(status) { Schedule.filter_by_availability(all, status) }
 
+  # by their assignments, for MentorSelection
+  scope :with_primary_kid, -> { where(id: Kid.with_mentor.select(:mentor_id)) }
+  scope :without_primary_kid, -> { where.not(id: Kid.with_mentor.select(:mentor_id)) }
+  scope :with_secondary_kid, -> { where(id: Kid.with_secondary_mentor.select(:secondary_mentor_id)) }
+  scope :without_secondary_kid, -> { where.not(id: Kid.with_secondary_mentor.select(:secondary_mentor_id)) }
+
   has_many :kids, dependent: :nullify
   has_many :admins, through: :kids
   has_many :secondary_kids, class_name: 'Kid',

@@ -115,6 +115,11 @@ class Schedule < ApplicationRecord
     minute == LAST_MEETING_MIN
   end
 
+  # too late for a meeting to begin
+  def after_last_meeting?
+    ([hour, minute] <=> [LAST_MEETING_HOUR, LAST_MEETING_MIN]).positive?
+  end
+
   # shows when last schedules entry was edited for relation
   def self.schedules_updated_at(relation)
     relation.schedules.order(updated_at: :desc).first&.updated_at

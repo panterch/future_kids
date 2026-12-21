@@ -1,0 +1,15 @@
+-# Submits the filters only, so changing one starts over with the first
+-# matching mentors
+= form_with url: show_kid_mentors_schedules_kid_path(@kid), method: :get, class: 'filters row row-cols-lg-auto g-3 align-items-center', data: {controller: 'autosubmit', action: 'change->autosubmit#submit'} do |form|
+  .col-12
+    .input-group
+      = form.label :number_of_kids, 'Zeige Mentoren mit', class: 'input-group-text'
+      = form.select :number_of_kids, options_for_select(number_of_kids_collection, selection.number_of_kids), {}, class: 'form-select'
+  .col-12
+    .input-group
+      = form.label :sex, 'Geschlecht', class: 'input-group-text'
+      = form.select :sex, options_for_select(mentor_sex_collection, selection.sex), {include_blank: true}, class: 'form-select'
+  .col-12
+    .input-group
+      = form.label :school_id, 'Schule', class: 'input-group-text'
+      = form.select :school_id, options_for_select(school_collection, selection.school_id), {include_blank: true}, class: 'form-select'

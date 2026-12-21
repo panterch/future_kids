@@ -16,6 +16,18 @@
     = form.submit
 
 - content_for :force_light_theme, true
-= tag.div(id: 'kid-mentor-schedules', data: { props: @kid_mentor_schedules_data })
-
-
+#kid-mentor-schedules.kid-mentor-schedules
+  -# every change of the filters or the picker is a GET of this page, of which
+  -# Turbo takes over the frame only. The URL follows, so a reload keeps them
+  = turbo_frame_tag 'mentor_schedules', data: {turbo_action: 'replace'} do
+    .header.card.mb-3
+      .card-body
+        .row.gy-2.align-items-center.mb-3
+          .col-12.col-lg-2.title Mentoren Filtern:
+          .col-12.col-lg-10
+            = render 'mentor_schedules_filters', selection: @mentor_selection
+        .row.gy-2.align-items-center
+          .col-12.col-lg-2.title Mentoren anzeigen:
+          .col-12.col-lg-10
+            = render 'mentor_schedules_picker', selection: @mentor_selection
+    = render 'mentor_schedules_timetable', kid: @kid, selection: @mentor_selection

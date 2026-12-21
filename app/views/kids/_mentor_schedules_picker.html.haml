@@ -1,0 +1,40 @@
+-# The shown mentors as chips and the others in a searchable menu. Each chip
+-# and option is a submit button, the mentors shown so far are hidden fields.
+- count = selection.matching.size
+= form_with url: show_kid_mentors_schedules_kid_path(@kid), method: :get, class: 'mentors-display-filter d-flex align-items-start gap-2' do |form|
+  - selection.filters.each do |name, value|
+    = hidden_field_tag name, value, id: nil
+  - selection.next_seen_ids.each do |id|
+    = hidden_field_tag 'seen_ids[]', id, id: nil
+  -# the blank one tells an empty selection from none made yet
+  = hidden_field_tag 'mentor_ids[]', '', id: nil
+  .mentor-picker.flex-grow-1{data: {controller: 'mentor-picker', action: 'focusout->mentor-picker#closeUnlessFocused keydown->mentor-picker#navigate'}}
+    .mentor-picker-control{data: {action: 'click->mentor-picker#toggle'}}
+      .mentor-picker-values
+        - selection.shown.each do |mentor|
+          .mentor-chip.mentor-color{class: "mentor-hue-#{selection.hue_index(mentor)}"}
+            = hidden_field_tag 'mentor_ids[]', mentor.id, id: nil
+            %button{type: 'submit', name: 'remove_id', value: mentor.id, 'aria-label': "#{full_name(mentor)} entfernen", data: {mentor_picker_target: 'remove'}} ×
+            %span= full_name(mentor)
+        -# no form owner, so that enter picks an option (mentor-picker) instead
+        -# of pressing the form's first button
+        %input.mentor-picker-search{type: 'text', form: '', autocomplete: 'off', placeholder: ('Auswählen…' if selection.shown.empty?), autofocus: !selection.mentor_ids.nil?, 'aria-label': 'Mentor*in suchen', data: {mentor_picker_target: 'search', action: 'input->mentor-picker#filter'}}
+      - if selection.shown.any?
+        = link_to '×', show_kid_mentors_schedules_kid_path(@kid, **selection.filters, seen_ids: selection.next_seen_ids, mentor_ids: ['']), class: 'mentor-picker-clear no-prefetch', 'aria-label': 'Alle entfernen'
+      %span.mentor-picker-arrow
+    .mentor-picker-menu{hidden: true, data: {mentor_picker_target: 'menu', action: 'mousedown->mentor-picker#keepFocus'}}
+      - selection.options.each do |mentor|
+        %button.mentor-color{type: 'submit', name: 'add_id', value: mentor.id, class: "mentor-hue-#{selection.hue_index(mentor)}", data: {mentor_picker_target: 'option'}}
+          - if selection.seen?(mentor)
+            = icon('eye')
+          = full_name(mentor)
+      .mentor-picker-empty{hidden: selection.options.any?, data: {mentor_picker_target: 'empty'}} Keine Mentor*innen gefunden
+  = link_to show_kid_mentors_schedules_kid_path(@kid, **selection.filters, seen_ids: selection.next_seen_ids), class: 'btn btn-secondary flex-shrink-0 no-prefetch' do
+    Alle wählen
+    %br
+    - if count > MentorSelection::MAX_SHOWN
+      (#{MentorSelection::MAX_SHOWN} von #{count})
+      %br
+      %strong Max. erreicht
+    - else
+      (#{count})

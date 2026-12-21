@@ -129,12 +129,12 @@ feature 'Kid Mentor planning', :js do
         end
 
         scenario 'initially is set to show only mentors with no kid assigned' do
-          val = find(:css, '.filters [name="number-of-kids"]').value
+          val = find(:css, '.filters [name="number_of_kids"]').value
           expect(val).to eq('no-kid')
         end
 
         scenario 'select only mentors with no kid' do
-          select 'keinem Schüler zugewiesen', from: 'number-of-kids'
+          select 'keinem Schüler zugewiesen', from: 'number_of_kids'
           within('.kid-mentor-schedules') do
             expect(page).to have_text 'Haller Frederik'
             expect(page).to have_no_text 'Rohner Melanie'
@@ -144,7 +144,7 @@ feature 'Kid Mentor planning', :js do
         end
 
         scenario 'select only mentors with 1 primary kid assigned' do
-          select 'nur primärem Schüler zugewiesen', from: 'number-of-kids'
+          select 'nur primärem Schüler zugewiesen', from: 'number_of_kids'
           within('.kid-mentor-schedules') do
             expect(page).to have_no_text 'Haller Frederik'
             expect(page).to have_text 'Rohner Melanie'
@@ -154,7 +154,7 @@ feature 'Kid Mentor planning', :js do
         end
 
         scenario 'select mentors with only one secondary kid assigned' do
-          select 'nur sekundärem Schüler', from: 'number-of-kids'
+          select 'nur sekundärem Schüler', from: 'number_of_kids'
           within('.kid-mentor-schedules') do
             expect(page).to have_no_text 'Haller Frederik'
             expect(page).to have_no_text 'Rohner Melanie'
@@ -164,7 +164,7 @@ feature 'Kid Mentor planning', :js do
         end
 
         scenario 'show mentors with primary and secondary kid assigned' do
-          select 'primärem und sekundärem Schüler', from: 'number-of-kids'
+          select 'primärem und sekundärem Schüler', from: 'number_of_kids'
           within('.kid-mentor-schedules') do
             expect(page).to have_no_text 'Haller Frederik'
             expect(page).to have_no_text 'Steiner Max'
@@ -213,28 +213,69 @@ feature 'Kid Mentor planning', :js do
 
         it 'has a button to clear the selection' do
           within('.mentors-display-filter') do
-            find('.Select-clear').click
-            expect(find('.Select-control')).to have_no_text 'Haller Frederik'
-            expect(find('.Select-control')).to have_no_text 'Rohner Melanie'
-            expect(find('.Select-control')).to have_no_text 'Steiner Max'
-            expect(find('.Select-control')).to have_no_text 'Koller Sarah'
+            find('.mentor-picker-clear').click
+            expect(page).to have_no_css('.mentor-chip')
           end
+          expect(page).to have_no_css('.cell-mentor')
         end
 
         it 'allows to type in the beginning of a name to select it' do
           within('.mentors-display-filter') do
-            find('.Select-clear').click
-            find('.Select-input input').set('Hall')
-            expect(find('.Select-menu')).to have_text 'Haller Frederik'
+            find('.mentor-picker-clear').click
+            expect(page).to have_no_css('.mentor-chip')
+            find('.mentor-picker-search').send_keys('Hall')
+            expect(find('.mentor-picker-menu')).to have_text 'Haller Frederik'
+            expect(find('.mentor-picker-menu')).to have_no_text 'Steiner Max'
           end
         end
 
-        it 'allows to type in the middle part of a name to select it' do
+        it 'allows to type in the middle part of a name and picks it with enter' do
           within('.mentors-display-filter') do
-            find('.Select-clear').click
-            find('.Select-input input').set('lanie')
-            expect(find('.Select-menu')).to have_text 'Rohner Melanie'
+            find('.mentor-picker-clear').click
+            expect(page).to have_no_css('.mentor-chip')
+            find('.mentor-picker-search').send_keys('lanie', :enter)
+            expect(page).to have_css('.mentor-chip', count: 1, text: 'Rohner Melanie')
           end
+        end
+
+        it 'offers a removed mentor last and marks it as seen' do
+          within('.mentors-display-filter') do
+            find('button[aria-label="Haller Frederik entfernen"]').click
+            expect(page).to have_no_css('.mentor-chip', text: 'Haller Frederik')
+            find('.mentor-picker-search').click
+            option = all('.mentor-picker-menu button').last
+            expect(option).to have_text 'Haller Frederik'
+            expect(option).to have_css('svg')
+            option.click
+            expect(page).to have_css('.mentor-chip', text: 'Haller Frederik')
+          end
+        end
+
+        it 'replaces the first mentor when a further one is picked at the maximum' do
+          within('.mentors-display-filter') do
+            expect(page).to have_css('.mentor-chip', count: 10)
+            find('.mentor-picker-search').click
+            all('.mentor-picker-menu button').last.click
+            expect(page).to have_no_css('.mentor-chip', text: 'Haller Frederik')
+            expect(page).to have_css('.mentor-chip', count: 10)
+          end
+        end
+
+        it 'opens with the arrow keys and closes with escape' do
+          search = find('.mentor-picker-search')
+          search.send_keys(:down)
+          expect(page).to have_css('.mentor-picker-menu button:focus')
+          find('.mentor-picker-menu button:focus').send_keys(:escape)
+          expect(page).to have_no_css('.mentor-picker-menu')
+        end
+
+        it 'keeps the selection on reload and shows all again on demand' do
+          find('button[aria-label="Haller Frederik entfernen"]').click
+          expect(page).to have_no_css('.mentor-chip', text: 'Haller Frederik')
+          page.refresh
+          expect(page).to have_no_css('.mentor-chip', text: 'Haller Frederik')
+          click_link 'Alle wählen'
+          expect(page).to have_css('.mentor-chip', text: 'Haller Frederik')
         end
       end
 
@@ -259,17 +300,17 @@ feature 'Kid Mentor planning', :js do
 
         background do
           # we need to select the filter with mentors with primary kids
-          select 'nur primärem Schüler zugewiesen', from: 'number-of-kids'
+          select 'nur primärem Schüler zugewiesen', from: 'number_of_kids'
         end
         # sarah has no kid in this spec
 
         scenario 'initially is set to show mentors of all schools' do
-          val = find(:css, '.filters [name="school"]').value
+          val = find(:css, '.filters [name="school_id"]').value
           expect(val).to eq('')
         end
 
         scenario 'select only mentors from zhaw' do
-          select school_zhaw.name, from: 'school'
+          select school_zhaw.name, from: 'school_id'
           within('.kid-mentor-schedules') do
             expect(page).to have_text 'Haller Frederik'
             expect(page).to have_no_text 'Rohner Melanie'
@@ -279,7 +320,7 @@ feature 'Kid Mentor planning', :js do
         end
 
         scenario 'select only mentors from the primary school' do
-          select school_primary_school.name, from: 'school'
+          select school_primary_school.name, from: 'school_id'
           within('.kid-mentor-schedules') do
             expect(page).to have_text 'Haller Frederik'
             expect(page).to have_text 'Rohner Melanie'
@@ -295,6 +336,13 @@ feature 'Kid Mentor planning', :js do
           end
         end
       end
+    end
+
+    it 'leads to the login page when the session has expired' do
+      page.driver.browser.cookies.clear
+      select 'Weiblich', from: 'sex'
+      expect(page).to have_current_path(new_user_session_path)
+      expect(page).to have_button 'Anmelden'
     end
 
     describe 'timetable' do
@@ -321,19 +369,13 @@ feature 'Kid Mentor planning', :js do
         end
       end
 
-      it 'allows hiding the weekdays' do
-        # TODO: also test if entire column gets hidden
-        within('.timetable') do
-          days = %w[Montag Dienstag Mittwoch Donnerstag]
-          days.each do |week_day|
-            day = find(".clickable_dayLabel.#{week_day}")
-            expect(day).to have_text week_day
-            day.click
-            expect(day).to have_no_text week_day
-            day.click
-            expect(day).to have_text week_day
-          end
-        end
+      # monday from 17:00: kid, Max and Sarah are available until 19:00
+      it 'offers no booking after the last possible beginning of a meeting' do
+        rows = all('.timetable tbody tr').index_by { |row| row.find('th').text }
+        expect(rows['17:30']).to have_css('td:first-of-type button.btn-set-date')
+        expect(rows['18:00']).to have_css('td.kid-available:first-of-type .cell-mentor')
+        expect(rows['18:00']).to have_no_button(class: 'btn-set-date')
+        expect(rows['18:00']).to have_css('td:first-of-type .btn-set-date[title*="17:30"]')
       end
 
       it 'shows a column box per mentor per time if active' do
@@ -432,7 +474,8 @@ feature 'Kid Mentor planning', :js do
           let(:mentor_max) { super().secondary_kids.push create(:kid, name: 'Tolkien', prename: 'Pippin') }
 
           scenario 'the selected mentor is primary mentor for another kid', :modal do
-            select 'nur primärem Schüler zugewiesen', from: 'number-of-kids'
+            select 'nur primärem Schüler zugewiesen', from: 'number_of_kids'
+            expect(page).to have_css('.mentor-chip', count: 1, text: 'Rohner Melanie')
 
             within('.timetable') do
               message = accept_alert do
@@ -455,7 +498,8 @@ feature 'Kid Mentor planning', :js do
             end
             find('a', text: 'Mentor finden').click
 
-            select 'nur sekundärem Schüler', from: 'number-of-kids'
+            select 'nur sekundärem Schüler', from: 'number_of_kids'
+            expect(page).to have_css('.mentor-chip', count: 1, text: 'Steiner Max')
 
             within('.timetable') do
               message = accept_alert do

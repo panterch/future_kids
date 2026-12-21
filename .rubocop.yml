@@ -67,7 +67,7 @@ RSpec/MultipleMemoizedHelpers:
 RSpec/NestedGroups:
   Enabled: false
 
-# the mentor fixtures are rendered by the React component under test and
+# the mentor fixtures are rendered by the timetable under test and
 # referenced via super() in nested let overrides, which the cop cannot see
 RSpec/LetSetup:
   Exclude:

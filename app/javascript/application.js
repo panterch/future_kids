@@ -7,12 +7,10 @@ import "global";
 
 Rails.start();
 
-// React is only used by the kid/mentor schedules page (see
-// show_kid_mentors_schedules.html.haml) -- load it on demand instead of on
+// Turbo and Stimulus are only used by the kid/mentor schedules page (see
+// show_kid_mentors_schedules.html.haml) -- load them on demand instead of on
 // every page.
-const kidMentorSchedules = document.getElementById("kid-mentor-schedules");
-if (kidMentorSchedules) {
-  import("kid_mentor_schedules")
-    .then(({ mount }) => mount(kidMentorSchedules))
-    .catch((error) => console.error("[kid_mentor_schedules] failed to load/mount:", error));
+if (document.getElementById("kid-mentor-schedules")) {
+  import("mentor_schedules")
+    .catch((error) => console.error("[mentor_schedules] failed to load:", error));
 }

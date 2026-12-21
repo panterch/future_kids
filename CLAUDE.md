@@ -22,7 +22,7 @@ Future Kids is a Rails 8 application that manages a mentoring program connecting
 
 ### Asset Management
 - Assets are served by Propshaft; SCSS (`app/assets/stylesheets/`) is compiled by dartsass-rails
-- The one React component (kid_mentor_schedules.js) uses vendored React via importmap, written with htm (no JSX)
+- Turbo and Stimulus are loaded on one page only, "Mentor finden" (kids/show_kid_mentors_schedules, `mentor_schedules.js`), with Turbo Drive off: `global.js` sets pages up on DOMContentLoaded. The page's state (filters, shown mentors) is its query params, read by `MentorSelection`
 - Run `bin/rails assets:precompile` for production builds
 
 ## Architecture Overview

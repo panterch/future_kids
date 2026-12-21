@@ -14,14 +14,7 @@
 Rails.application.configure do
   config.content_security_policy do |policy|
     policy.default_src :self
-    if Rails.env.production?
-      policy.script_src :self
-    else
-      # development and test load React's development bundle, which is built
-      # with eval() (vendor/javascript/react.development.js, see
-      # config/importmap.rb); the production bundle has none
-      policy.script_src :self, :unsafe_eval
-    end
+    policy.script_src  :self
     policy.style_src   :self
     # data: for the icons Bootstrap embeds in its stylesheet
     policy.img_src     :self, :data
