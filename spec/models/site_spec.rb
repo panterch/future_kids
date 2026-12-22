@@ -22,7 +22,7 @@ describe Site do
 
   describe 'logo' do
     it 'is stored as logo.<ext>, not under the upload name' do
-      upload = Rack::Test::UploadedFile.new(Rails.root.join('spec/fixtures/files/logo.png'), 'image/png',
+      upload = Rack::Test::UploadedFile.new(file_fixture('logo.png'), 'image/png',
                                             original_filename: 'Some_Name.PNG')
       @site.update!(logo: upload, notifications_default_email: 'admin@example.com')
 
