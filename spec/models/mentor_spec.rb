@@ -153,7 +153,7 @@ describe Mentor do
     end
 
     it 'takes the extension from the file content, not from the upload name' do
-      @mentor.photo = Rack::Test::UploadedFile.new(Rails.root.join('spec/fixtures/files/logo.png'),
+      @mentor.photo = Rack::Test::UploadedFile.new(file_fixture('logo.png'),
                                                    'application/octet-stream', original_filename: 'Jane.Doe')
       @mentor.save!
 
