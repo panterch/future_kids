@@ -2,8 +2,7 @@
 // (show_kid_mentors_schedules.html.haml), the only page that uses them.
 import { Turbo } from "@hotwired/turbo-rails";
 import { Application } from "@hotwired/stimulus";
-import AutosubmitController from "controllers/autosubmit_controller";
-import MentorPickerController from "controllers/mentor_picker_controller";
+import MentorSchedulesController from "controllers/mentor_schedules_controller";
 
 // frames only: global.js sets a page up on DOMContentLoaded, which would not
 // fire again after a page change by Turbo Drive
@@ -17,5 +16,4 @@ document.addEventListener("turbo:frame-missing", (event) => {
 });
 
 const application = Application.start();
-application.register("autosubmit", AutosubmitController);
-application.register("mentor-picker", MentorPickerController);
+application.register("mentor-schedules", MentorSchedulesController);

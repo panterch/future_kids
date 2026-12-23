@@ -268,6 +268,13 @@ feature 'Kid Mentor planning', :js do
           end
         end
 
+        it 'closes when the focus moves to a filter' do
+          find('.mentor-picker-search').click
+          expect(page).to have_css('.mentor-picker-menu')
+          find('.filters select', match: :first).send_keys(:tab)
+          expect(page).to have_no_css('.mentor-picker-menu')
+        end
+
         it 'opens with the arrow keys and closes with escape' do
           search = find('.mentor-picker-search')
           search.send_keys(:down)

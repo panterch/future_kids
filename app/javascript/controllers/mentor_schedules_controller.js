@@ -3,11 +3,16 @@ import { Controller } from "@hotwired/stimulus";
 // lower case and without accents, so that "muller" finds "Müller"
 const normalize = (text) => text.normalize("NFD").replace(/\p{Diacritic}/gu, "").toLowerCase().trim();
 
-// The menu of the mentor picker: opening, searching and the keyboard. Picking
+// The filters and the mentor picker of the kid/mentor schedules page. Picking
 // and removing a mentor are submit buttons and need no script.
 export default class extends Controller {
   static targets = ["search", "menu", "option", "empty", "remove"];
 
+  submitFilters(event) {
+    event.currentTarget.requestSubmit();
+  }
+
+  // The menu of the picker: opening, searching and the keyboard
   toggle(event) {
     if (event.target.closest("button, a")) return;
     const open = this.menuTarget.hidden || event.target === this.searchTarget;
@@ -60,7 +65,7 @@ export default class extends Controller {
   }
 
   closeUnlessFocused(event) {
-    if (!this.element.contains(event.relatedTarget)) this.menuTarget.hidden = true;
+    if (!event.currentTarget.contains(event.relatedTarget)) this.menuTarget.hidden = true;
   }
 
   get visibleOptions() {
