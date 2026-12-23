@@ -2,7 +2,7 @@
 
 require 'spec_helper'
 
-describe MentorSelection do
+describe KidMentorSchedulesSelection do
   let!(:mentors) { create_list(:mentor, 10) + create_list(:mentor, 2) }
   let(:ids) { mentors.map(&:id) }
 
@@ -79,7 +79,7 @@ describe MentorSelection do
     it 'gives each mentor a color of its own, whatever the filters' do
       hues = mentors.map { |mentor| described_class.new.hue_index(mentor) }
       expect(hues.uniq.size).to eq(12)
-      expect(hues).to all(be_between(0, MentorSelection::HUES - 1))
+      expect(hues).to all(be_between(0, KidMentorSchedulesSelection::HUES - 1))
       expect(described_class.new(sex: 'female').hue_index(mentors[7])).to eq(hues[7])
     end
 

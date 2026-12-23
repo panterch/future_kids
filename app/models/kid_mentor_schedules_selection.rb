@@ -3,7 +3,7 @@
 # The mentors shown in the timetable of kids/show_kid_mentors_schedules: the
 # filters narrow down which mentors match, and up to MAX_SHOWN of those are
 # shown. Built from the page's query params, which hold its whole state.
-class MentorSelection
+class KidMentorSchedulesSelection
   include ActiveModel::Model
   include ActiveModel::Attributes
 

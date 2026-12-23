@@ -32,8 +32,8 @@
   = link_to show_kid_mentors_schedules_kid_path(@kid, **selection.filters, seen_ids: selection.next_seen_ids), class: 'btn btn-secondary flex-shrink-0 no-prefetch' do
     Alle wählen
     %br
-    - if count > MentorSelection::MAX_SHOWN
-      (#{MentorSelection::MAX_SHOWN} von #{count})
+    - if count > KidMentorSchedulesSelection::MAX_SHOWN
+      (#{KidMentorSchedulesSelection::MAX_SHOWN} von #{count})
       %br
       %strong Max. erreicht
     - else

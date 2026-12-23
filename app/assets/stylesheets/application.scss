@@ -763,7 +763,7 @@ html {
   $kidMentorSchedulesRowHeight: 40px;
 
   // a mentor's color, the same for the chip, the option and the timetable
-  // (MentorSelection#hue_index; MentorSelection::HUES classes)
+  // (KidMentorSchedulesSelection#hue_index; KidMentorSchedulesSelection::HUES classes)
   @for $i from 0 to 36 {
     .mentor-hue-#{$i} {
       --mentor-hue: #{$i * 10};

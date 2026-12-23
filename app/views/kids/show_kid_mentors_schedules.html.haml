@@ -24,9 +24,9 @@
         .row.gy-2.align-items-center.mb-3
           .col-12.col-lg-2.title Mentoren Filtern:
           .col-12.col-lg-10
-            = render 'mentor_schedules_filters', selection: @mentor_selection
+            = render 'mentor_schedules_filters', selection: @kid_mentor_schedules_selection
         .row.gy-2.align-items-center
           .col-12.col-lg-2.title Mentoren anzeigen:
           .col-12.col-lg-10
-            = render 'mentor_schedules_picker', selection: @mentor_selection
-    = render 'mentor_schedules_timetable', kid: @kid, selection: @mentor_selection
+            = render 'mentor_schedules_picker', selection: @kid_mentor_schedules_selection
+    = render 'mentor_schedules_timetable', kid: @kid, selection: @kid_mentor_schedules_selection

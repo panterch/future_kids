@@ -64,7 +64,7 @@ class KidsController < ApplicationController
   end
 
   def show_kid_mentors_schedules
-    @mentor_selection = MentorSelection.new(mentor_selection_params)
+    @kid_mentor_schedules_selection = KidMentorSchedulesSelection.new(kid_mentor_schedules_selection_params)
   end
 
   protected
@@ -137,7 +137,7 @@ class KidsController < ApplicationController
     )
   end
 
-  def mentor_selection_params
+  def kid_mentor_schedules_selection_params
     params.permit(:number_of_kids, :sex, :school_id, :add_id, :remove_id, mentor_ids: [], seen_ids: [])
   end
 

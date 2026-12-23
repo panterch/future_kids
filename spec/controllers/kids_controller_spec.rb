@@ -267,7 +267,7 @@ describe KidsController do
         female = create(:mentor, sex: 'female')
         get :show_kid_mentors_schedules, params: { id: @kid, sex: 'female' }
         expect(response).to be_successful
-        expect(assigns(:mentor_selection).shown).to eq([female])
+        expect(assigns(:kid_mentor_schedules_selection).shown).to eq([female])
       end
     end
 
