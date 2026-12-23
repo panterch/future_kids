@@ -1,5 +1,4 @@
-// Turbo and Stimulus for the kid/mentor schedules page
-// (show_kid_mentors_schedules.html.haml), the only page that uses them.
+// Turbo and Stimulus, loaded on every page by application.js.
 import { Turbo } from "@hotwired/turbo-rails";
 import { Application } from "@hotwired/stimulus";
 import MentorSchedulesController from "controllers/mentor_schedules_controller";
@@ -8,11 +7,15 @@ import MentorSchedulesController from "controllers/mentor_schedules_controller";
 // fire again after a page change by Turbo Drive
 Turbo.config.drive.enabled = false;
 
+// Even so, Turbo would answer "back" over an in-page link (#journal_1) with a
+// cached copy of the page, without what global.js has set up
+Turbo.session.history.stop();
+
 // An answer without the frame is another page, i.e. the login page once the
-// session has expired: load it as a whole, instead of an error in the frame.
+// session has expired: go there, instead of an error in the frame.
 document.addEventListener("turbo:frame-missing", (event) => {
   event.preventDefault();
-  window.location.reload();
+  window.location.assign(event.detail.response.url);
 });
 
 const application = Application.start();

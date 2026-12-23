@@ -20,10 +20,8 @@ pin 'bootstrap', preload: true
 # asset load path, and that logical filename would collide and win over ours.
 pin '@rails/ujs', to: 'rails_ujs_esm.js'
 
-# Only used by the kid/mentor schedules page (show_kid_mentors_schedules.html.haml).
-# preload: false keeps these off every other page's modulepreload tags --
-# application.js dynamic-imports them on demand instead.
-pin 'mentor_schedules', preload: false
-pin '@hotwired/turbo-rails', to: 'turbo.min.js', preload: false
-pin '@hotwired/stimulus', to: 'stimulus.min.js', preload: false
-pin_all_from 'app/javascript/controllers', under: 'controllers', preload: false
+# Turbo and Stimulus, see app/javascript/hotwire.js
+pin 'hotwire'
+pin '@hotwired/turbo-rails', to: 'turbo.min.js'
+pin '@hotwired/stimulus', to: 'stimulus.min.js'
+pin_all_from 'app/javascript/controllers', under: 'controllers'

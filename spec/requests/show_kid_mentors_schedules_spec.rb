@@ -369,6 +369,7 @@ feature 'Kid Mentor planning', :js do
       page.driver.browser.cookies.clear
       select 'Weiblich', from: 'sex'
       expect(page).to have_current_path(new_user_session_path)
+      expect(page).to have_css('#flash .alert')
       expect(page).to have_button 'Anmelden'
     end
 
