@@ -41,13 +41,16 @@ group :development, :test do
   gem 'capybara'
   gem 'cuprite'
   gem 'factory_bot_rails'
+  gem 'haml_lint', require: false
   gem 'rails-controller-testing'
   gem 'rspec-rails'
   gem 'rubocop', require: false
   gem 'rubocop-capybara', require: false
   gem 'rubocop-factory_bot', require: false
+  gem 'rubocop-performance', require: false
   gem 'rubocop-rails', require: false
   gem 'rubocop-rspec', require: false
   gem 'rubocop-rspec_rails', require: false
+  gem 'rubocop-thread_safety', require: false
   gem 'shoulda-matchers'
 end
