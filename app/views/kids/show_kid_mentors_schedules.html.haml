@@ -15,7 +15,7 @@
   .text-end.mb-3
     = button_tag icon_text('save', 'Speichern'), type: 'submit', class: 'btn btn-primary'
 
-#kid-mentor-schedules.kid-mentor-schedules{data: {controller: 'mentor-schedules'}}
+.kid-mentor-schedules{data: {controller: 'mentor-schedules'}}
   -# every change of the filters or the picker is a GET of this page, of which
   -# Turbo takes over the frame only. The URL follows, so a reload keeps them
   = turbo_frame_tag 'mentor_schedules', data: {turbo_action: 'replace'} do

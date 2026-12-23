@@ -15,7 +15,6 @@ AllCops:
     - 'db/migrate/*.rb'
     - 'bin/*'
     - 'vendor/**/*'
-    - 'node_modules/**/*'
 
 Rails:
   Enabled: true
