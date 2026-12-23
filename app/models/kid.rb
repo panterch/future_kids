@@ -76,19 +76,16 @@ class Kid < ApplicationRecord
   # takes the given time argument (or Time.now) and calculates the
   # date and time for that weeks meeting
   def calculate_meeting_time(time = Time.zone.now)
-    meeting_day = self.meeting_day
-    meeting_start_at = self.meeting_start_at
+    day, start_at = meeting_slot
+    time.monday + (day - 1).days + start_at.hour.hours + start_at.min.minutes
+  end
 
-    if meeting_day.blank? || meeting_start_at.blank?
-      # saturday evening
-      meeting_day = 6
-      meeting_start_at = Time.zone.parse('18:00')
-    end
-    time = time.monday
-    time += (meeting_day - 1).days
-    time += meeting_start_at.hour.hours
-    time += meeting_start_at.min.minutes
-    time
+  # weekday (1 = monday) and start time of the weekly meeting, saturday
+  # evening if the kid has none set
+  def meeting_slot
+    return [meeting_day, meeting_start_at] if meeting_day.present? && meeting_start_at.present?
+
+    [6, Time.zone.parse('18:00')]
   end
 
   # tries to retrieve the journal entry for the week given by time
@@ -239,19 +236,12 @@ class Kid < ApplicationRecord
 
   # create a relation log for the given field if it has changed
   def track_relation(field)
-    changed = saved_change_to_attribute?("#{field}_id")
-    current_id = send("#{field}_id")
-    previous_id = attribute_before_last_save("#{field}_id")
-    if changed && previous_id
-      relation_logs.create!(user_id: previous_id,
-                            role: field,
-                            end_at: Time.zone.now)
-    end
-    return unless changed && current_id
+    return unless saved_change_to_attribute?("#{field}_id")
 
-    relation_logs.create!(user_id: send("#{field}_id"),
-                          role: field,
-                          start_at: Time.zone.now)
+    previous_id = attribute_before_last_save("#{field}_id")
+    current_id = self["#{field}_id"]
+    relation_logs.create!(user_id: previous_id, role: field, end_at: Time.zone.now) if previous_id
+    relation_logs.create!(user_id: current_id, role: field, start_at: Time.zone.now) if current_id
   end
 
   # track all changes of the goal freetext and checkbox fields
