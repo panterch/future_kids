@@ -1,11 +1,13 @@
 inherit_from: .rubocop_todo.yml
 
 plugins:
+  - rubocop-performance
   - rubocop-rails
   - rubocop-rspec
   - rubocop-rspec_rails
   - rubocop-factory_bot
   - rubocop-capybara
+  - rubocop-thread_safety
 
 AllCops:
   # no TargetRubyVersion: RuboCop takes it from .ruby-version

@@ -232,6 +232,12 @@ GEM
       activesupport (>= 5.1)
       haml (>= 4.0.6)
       railties (>= 5.1)
+    haml_lint (0.78.0)
+      haml (>= 5.0)
+      parallel (>= 1.10)
+      rainbow
+      rubocop (>= 1.0)
+      sysexits (~> 1.1)
     htmlentities (4.4.2)
     i18n (1.15.2)
       concurrent-ruby (~> 1.0)
@@ -444,6 +450,10 @@ GEM
     rubocop-factory_bot (2.28.0)
       lint_roller (~> 1.1)
       rubocop (~> 1.72, >= 1.72.1)
+    rubocop-performance (1.27.0)
+      lint_roller (~> 1.1)
+      rubocop (>= 1.89.0, < 2.0)
+      rubocop-ast (>= 1.47.1, < 2.0)
     rubocop-rails (2.38.0)
       activesupport (>= 4.2.0)
       lint_roller (~> 1.1)
@@ -457,6 +467,10 @@ GEM
       lint_roller (~> 1.1)
       rubocop (~> 1.89)
       rubocop-rspec (~> 3.5)
+    rubocop-thread_safety (0.8.0)
+      lint_roller (~> 1.1)
+      rubocop (~> 1.89)
+      rubocop-ast (>= 1.44.0, < 2.0)
     ruby-progressbar (1.13.0)
     ruby-vips (2.3.0)
       ffi (~> 1.12)
@@ -500,6 +514,7 @@ GEM
       activemodel (>= 7.0)
     stimulus-rails (1.3.4)
       railties (>= 6.0.0)
+    sysexits (1.2.0)
     temple (0.10.7)
     thor (1.5.0)
     tilt (2.10.0)
@@ -555,6 +570,7 @@ DEPENDENCIES
   factory_bot_rails
   google-cloud-storage
   haml-rails
+  haml_lint
   image_processing
   importmap-rails
   jaro_winkler
@@ -570,9 +586,11 @@ DEPENDENCIES
   rubocop
   rubocop-capybara
   rubocop-factory_bot
+  rubocop-performance
   rubocop-rails
   rubocop-rspec
   rubocop-rspec_rails
+  rubocop-thread_safety
   ruby-vips
   sentry-rails
   shoulda-matchers

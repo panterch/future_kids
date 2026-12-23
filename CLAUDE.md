@@ -19,6 +19,7 @@ Future Kids is a Rails 8 application that manages a mentoring program connecting
 - `bundle exec rspec` - Run all RSpec tests
 - `bundle exec rspec spec/models/` - Run model tests only
 - `bundle exec rubocop` - Run Ruby linter/formatter
+- `bundle exec haml-lint` - Run HAML linter (CI runs both linters)
 
 ### Asset Management
 - Assets are served by Propshaft; SCSS (`app/assets/stylesheets/`) is compiled by dartsass-rails

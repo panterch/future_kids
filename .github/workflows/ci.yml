@@ -11,6 +11,25 @@ permissions:
   contents: read
 
 jobs:
+  lint:
+    runs-on: ubuntu-24.04
+
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: ruby/setup-ruby@v1
+        with:
+          ruby-version: .ruby-version
+          bundler-cache: true
+
+      - name: Run RuboCop
+        run: bundle exec rubocop
+
+      # also when RuboCop fails, to report all findings in one run
+      - name: Run haml_lint
+        if: ${{ !cancelled() }}
+        run: bundle exec haml-lint
+
   test:
     runs-on: ubuntu-24.04
 

@@ -1,0 +1,7 @@
+inherits_from:
+  - .haml-lint_todo.yml
+
+exclude:
+  - 'vendor/**/*'
+  # ERB templates that generate HAML, not HAML themselves
+  - 'lib/templates/**/*'
