@@ -1,0 +1,34 @@
+- rows = timetable_rows
+- mentors = selection.shown.map { |mentor| [mentor, "mentor-hue-#{selection.hue_index(mentor)}"] }
+%table.timetable
+  %thead
+    %tr
+      %th.time
+      - rows.first.each do |slot|
+        %th.day-name= slot_day(slot)
+  %tbody
+    - rows.each_with_index do |row, index|
+      %tr
+        %th= slot_time(row.first)
+        - row.each_with_index do |slot, day_index|
+          - previous = rows[index - 1][day_index] if index.positive?
+          - following = rows[index + 1][day_index] if index + 1 < rows.size
+          - kid_available = available?(kid, slot)
+          %td.time-cell{class: class_names('kid-available': kid_available)}
+            .cell-kid{class: class_names(slot_classes(kid, slot, previous, following), 'kid-booked': meeting_slot?(kid, slot))}
+            .mentor-columns
+              - mentors.each do |mentor, hue_class|
+                - if available?(mentor, slot)
+                  - classes = slot_classes(mentor, slot, previous, following)
+                  .column.cell-mentor.mentor-color{class: class_names(hue_class, classes)}
+                    - if kid_available
+                      - if (obstacle = booking_obstacle(kid, mentor, slot))
+                        .btn-set-date.disabled{title: obstacle}
+                      - else
+                        -# leaves the frame: the booking redirects to the kid's page
+                        = button_to kid_path(kid), method: :patch, params: booking_params(kid, mentor, slot), class: 'btn-set-date', form: {data: {turbo: false}}, data: {confirm: booking_confirmation(kid, mentor, slot)}, 'aria-label': booking_label(mentor, slot) do
+                          = icon('calendar')
+                    - if classes[:'time-last']
+                      %span.name-label= full_name(mentor)
+                - else
+                  .column.spacer

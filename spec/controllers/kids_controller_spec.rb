@@ -262,39 +262,12 @@ describe KidsController do
     end
 
     context 'show_kid_mentors_schedules' do
-      before do
-        @mentor = create(:mentor)
-        @school = @mentor.school
-        create(:schedule, person: @mentor)
-      end
-
-      it 'returns JSON with top-level keys mentors, kid, schools' do
-        get :show_kid_mentors_schedules, params: { id: @kid }, format: :json
+      it 'shows the mentors matching the filters' do
+        create(:mentor, sex: 'male')
+        female = create(:mentor, sex: 'female')
+        get :show_kid_mentors_schedules, params: { id: @kid, sex: 'female' }
         expect(response).to be_successful
-        body = response.parsed_body
-        expect(body.keys).to contain_exactly('mentors', 'kid', 'schools')
-      end
-
-      it 'kid data contains expected fields' do
-        get :show_kid_mentors_schedules, params: { id: @kid }, format: :json
-        kid_data = response.parsed_body['kid']
-        expect(kid_data.keys).to include('id', 'prename', 'name', 'mentor_id',
-                                         'secondary_mentor_id', 'meeting_start_at',
-                                         'meeting_day', 'schedules')
-      end
-
-      it 'mentor data contains expected fields' do
-        get :show_kid_mentors_schedules, params: { id: @kid }, format: :json
-        mentor_data = response.parsed_body['mentors'][@mentor.id.to_s]
-        expect(mentor_data.keys).to include('id', 'prename', 'name', 'sex', 'ects',
-                                            'kids', 'secondary_kids', 'schools', 'schedules')
-      end
-
-      it 'schools is an array with id and display_name' do
-        get :show_kid_mentors_schedules, params: { id: @kid }, format: :json
-        schools_data = response.parsed_body['schools']
-        expect(schools_data).to be_an(Array)
-        expect(schools_data.first.keys).to include('id', 'display_name')
+        expect(assigns(:kid_mentor_schedules_selection).shown).to eq([female])
       end
     end
 

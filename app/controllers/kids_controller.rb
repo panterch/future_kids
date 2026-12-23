@@ -55,8 +55,8 @@ class KidsController < ApplicationController
     respond_with @kid
   end
 
-  # update is called from the normal rails edit form and from the react
-  # component on show_kid_mentors_schedules
+  # update is called from the normal rails edit form and from the booking
+  # buttons on show_kid_mentors_schedules
   def update
     return render :edit unless @kid.update(kid_params)
 
@@ -64,13 +64,7 @@ class KidsController < ApplicationController
   end
 
   def show_kid_mentors_schedules
-    @mentors = Mentor.active.includes(:kids, :secondary_kids, :schools, :schedules)
-    @schools = School.all
-    @kid_mentor_schedules_data = helpers.kid_mentor_schedules_data(@kid, @mentors, @schools)
-    respond_to do |format|
-      format.html
-      format.json { render json: @kid_mentor_schedules_data }
-    end
+    @kid_mentor_schedules_selection = KidMentorSchedulesSelection.new(kid_mentor_schedules_selection_params)
   end
 
   protected
@@ -141,6 +135,10 @@ class KidsController < ApplicationController
         { schedules_attributes: [%i[day hour minute]] }
       ]
     )
+  end
+
+  def kid_mentor_schedules_selection_params
+    params.permit(:number_of_kids, :sex, :school_id, :add_id, :remove_id, mentor_ids: [], seen_ids: [])
   end
 
   def load_and_constrain_schools

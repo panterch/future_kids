@@ -26,6 +26,8 @@ gem 'responders'
 gem 'ruby-vips'
 gem 'sentry-rails'
 gem 'simple_form'
+gem 'stimulus-rails'
+gem 'turbo-rails'
 
 gem 'caxlsx'
 gem 'caxlsx_rails'

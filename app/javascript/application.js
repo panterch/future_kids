@@ -4,15 +4,6 @@
 import "sentry";
 import Rails from "@rails/ujs";
 import "global";
+import "hotwire";
 
 Rails.start();
-
-// React is only used by the kid/mentor schedules page (see
-// show_kid_mentors_schedules.html.haml) -- load it on demand instead of on
-// every page.
-const kidMentorSchedules = document.getElementById("kid-mentor-schedules");
-if (kidMentorSchedules) {
-  import("kid_mentor_schedules")
-    .then(({ mount }) => mount(kidMentorSchedules))
-    .catch((error) => console.error("[kid_mentor_schedules] failed to load/mount:", error));
-}

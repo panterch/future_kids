@@ -1,6 +1,5 @@
 !!!
-- force_light_theme = content_for?(:force_light_theme)
-%html{lang: "de-CH", data: (force_light_theme ? {bs_theme: 'light'} : {})}
+%html{lang: "de-CH"}
   %head
     %meta{charset: "utf-8"}/
     %meta{content: "IE=edge", "http-equiv" => "X-UA-Compatible"}/
@@ -17,17 +16,16 @@
     = stylesheet_link_tag 'application', :media => :all
     = stylesheet_link_tag 'print', :media => :print
     -# the nonce lets these inline scripts pass the content security policy
-    - unless force_light_theme
-      %script{nonce: content_security_policy_nonce}
-        :plain
-          (function() {
-            var stored = null;
-            try { stored = localStorage.getItem('theme'); } catch (e) {}
-            var theme = stored === 'light' || stored === 'dark'
-              ? stored
-              : (window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
-            document.documentElement.setAttribute('data-bs-theme', theme);
-          })();
+    %script{nonce: content_security_policy_nonce}
+      :plain
+        (function() {
+          var stored = null;
+          try { stored = localStorage.getItem('theme'); } catch (e) {}
+          var theme = stored === 'light' || stored === 'dark'
+            ? stored
+            : (window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+          document.documentElement.setAttribute('data-bs-theme', theme);
+        })();
     -# Speculation Rules: Chromium browsers fetch a same-origin page as soon
     -# as its link is hovered (~200ms) or pressed, so the click usually finds
     -# it already loaded (others ignore this). Prefetch only -- no JS runs
@@ -97,14 +95,13 @@
               = avatar(current_user, size: :md)
             %ul.dropdown-menu.dropdown-menu-end
               %li= link_to (avatar(current_user, size: :md) + tag.span(current_user.display_name, class: 'ms-2')), current_user, class: 'dropdown-item d-flex align-items-center'
-              - unless force_light_theme
-                %li.dropdown-header Farbschema
-                - [['light', 'sun', 'Hell'], ['dark', 'moon-stars', 'Dunkel'], ['auto', 'circle-half', 'Automatisch']].each do |value, icon_name, label|
-                  %li
-                    %button.dropdown-item.theme-option.d-flex.align-items-center{type: "button", data: {theme_value: value}, "aria-pressed" => "false"}
-                      = icon(icon_name, css_class: 'me-2')
-                      = label
-                      = icon('check2', css_class: 'ms-auto theme-option-check')
+              %li.dropdown-header Farbschema
+              - [['light', 'sun', 'Hell'], ['dark', 'moon-stars', 'Dunkel'], ['auto', 'circle-half', 'Automatisch']].each do |value, icon_name, label|
+                %li
+                  %button.dropdown-item.theme-option.d-flex.align-items-center{type: "button", data: {theme_value: value}, "aria-pressed" => "false"}
+                    = icon(icon_name, css_class: 'me-2')
+                    = label
+                    = icon('check2', css_class: 'ms-auto theme-option-check')
               %li
                 %hr.dropdown-divider
               %li= link_to (icon('box-arrow-right', css_class: 'me-2') + 'Abmelden'), destroy_user_session_path, method: :delete, class: 'dropdown-item'

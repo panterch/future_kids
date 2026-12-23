@@ -8,6 +8,7 @@ class Kid < ApplicationRecord
 
   scope :active, -> { where(inactive: false) }
   scope :with_mentor, -> { where.not(mentor_id: nil) }
+  scope :with_secondary_mentor, -> { where.not(secondary_mentor_id: nil) }
 
   belongs_to :mentor, optional: true
   belongs_to :secondary_mentor, class_name: 'Mentor', optional: true

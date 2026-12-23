@@ -17,9 +17,8 @@ describe 'Content security policy' do
 
     expect(policy).to include("default-src 'self'", "style-src 'self'", "object-src 'none'",
                               "form-action 'self'", "frame-ancestors 'self'")
-    # 'unsafe-eval' is there outside production only, for React's development bundle
-    expect(policy).to match(/script-src 'self' 'unsafe-eval' 'nonce-[^']+'/)
-    expect(policy).not_to include('unsafe-inline')
+    expect(policy).to match(/script-src 'self' 'nonce-[^']+'/)
+    expect(policy).not_to include('unsafe-inline', 'unsafe-eval')
   end
 
   it 'gives every inline script of a page the nonce of that response' do

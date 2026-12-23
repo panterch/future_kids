@@ -158,7 +158,6 @@ $list-group-item-padding-y: 1rem;
 $list-group-item-padding-x: 1.25rem;
 
 @import 'bootstrap';
-@import 'react-select';
 
 // Bootstrap 5 removes the chevron and its padding from a <select multiple>
 // (there's no closed state to point at), so its .form-select is otherwise
@@ -763,12 +762,172 @@ html {
 
   $kidMentorSchedulesRowHeight: 40px;
 
-  .mentors-display-filter .Select-control {
+  // a mentor's color, the same for the chip, the option and the timetable
+  // (KidMentorSchedulesSelection#hue_index; KidMentorSchedulesSelection::HUES classes)
+  @for $i from 0 to 36 {
+    .mentor-hue-#{$i} {
+      --mentor-hue: #{$i * 10};
+    }
+  }
+
+  .mentor-color {
+    background-color: hsla(var(--mentor-hue), 70%, 90%, 0.5);
+    color: hsl(var(--mentor-hue), 90%, 20%);
+
+    [data-bs-theme='dark'] & {
+      background-color: hsla(var(--mentor-hue), 60%, 30%, 0.5);
+      color: hsl(var(--mentor-hue), 80%, 80%);
+    }
+  }
+
+  .mentor-picker {
+    position: relative;
+  }
+
+  .mentor-picker-control {
+    display: flex;
+    align-items: center;
     min-height: 62px;
+    padding-right: 5px;
+    border: 1px solid var(--bs-border-color);
+    border-radius: 4px;
+    background-color: var(--bs-body-bg);
+    cursor: text;
+
+    &:focus-within {
+      border-color: #007eff;
+      box-shadow: 0 0 0 3px rgba(0, 126, 255, 0.1);
+    }
+  }
+
+  .mentor-picker-values {
+    display: flex;
+    flex: 1;
+    flex-wrap: wrap;
+    align-self: flex-start;
+    gap: 5px;
+    padding: 5px 0 5px 5px;
+  }
+
+  .mentor-chip {
+    display: flex;
+    border: 1px solid;
+    border-radius: 2px;
+    font-size: 0.9em;
+    line-height: 1.4;
+
+    button {
+      padding: 1px 5px 3px;
+      border: 0;
+      border-right: 1px solid rgba(0, 126, 255, 0.24);
+      background: none;
+      color: inherit;
+
+      &:hover,
+      &:focus {
+        background-color: rgba(0, 113, 230, 0.08);
+      }
+    }
+
+    span {
+      padding: 2px 5px;
+      cursor: default;
+    }
+  }
+
+  .mentor-picker-search {
+    flex: 1;
+    min-width: 5px;
+    width: 5px;
+    padding: 0 0 0 5px;
+    border: 0;
+    outline: 0;
+    background: none;
+
+    &::placeholder {
+      color: var(--bs-secondary-color);
+    }
+  }
+
+  .mentor-picker-clear {
+    padding: 0 4px;
+    color: var(--bs-secondary-color);
+    font-size: 18px;
+    line-height: 1;
+    text-decoration: none;
+
+    &:hover {
+      color: var(--bs-danger);
+    }
+  }
+
+  .mentor-picker-arrow {
+    margin: 0 5px;
+    border: 5px solid transparent;
+    border-top-color: var(--bs-secondary-color);
+    border-bottom-width: 0;
+    cursor: pointer;
+  }
+
+  .mentor-picker:has(.mentor-picker-menu:not([hidden])) .mentor-picker-arrow {
+    transform: rotate(180deg);
+  }
+
+  .mentor-picker-menu {
+    position: absolute;
+    z-index: 11; // above the hovered booking button
+    left: 0;
+    right: 0;
+    max-height: 200px;
+    margin-top: -1px;
+    overflow-y: auto;
+    border: 1px solid var(--bs-border-color);
+    border-radius: 0 0 4px 4px;
+    background-color: var(--bs-body-bg);
+
+    button {
+      display: block;
+      width: 100%;
+      padding: 8px 10px;
+      border: 0;
+      text-align: left;
+
+      &[hidden] {
+        display: none;
+      }
+
+      &:hover,
+      &:focus {
+        outline: 0;
+        background-color: hsla(var(--mentor-hue), 70%, 80%, 0.5);
+
+        [data-bs-theme='dark'] & {
+          background-color: hsla(var(--mentor-hue), 60%, 45%, 0.5);
+        }
+      }
+    }
+  }
+
+  .mentor-picker-empty {
+    padding: 8px 10px;
+    color: var(--bs-secondary-color);
   }
 
   .timetable {
     width: 100%;
+    // the weekdays share the width equally
+    table-layout: fixed;
+
+    .time {
+      width: 48px;
+    }
+
+    // keeps the names from overlapping on phones
+    @include media-breakpoint-down(sm) {
+      .day-name {
+        font-size: 0.68rem;
+      }
+    }
 
     td {
       height: $kidMentorSchedulesRowHeight;
@@ -777,7 +936,6 @@ html {
 
     .time-cell {
       border-right: var(--bs-border-width) solid var(--bs-emphasis-color);
-      width: 20%;
       padding-left: 10px;
       padding-right: 10px;
       position: relative;
@@ -834,22 +992,15 @@ html {
       }
     }
 
-    .day-placeholder {
-      cursor: pointer;
-      background-color: var(--bs-tertiary-bg);
+    .mentor-columns {
+      display: flex;
     }
 
-    .show-icon {
-      display: block;
-      text-align: center;
-    }
-
-    .spacer,
-    .cell-mentor {
-      display: block;
+    .column {
+      flex: 1 1 0;
+      height: $kidMentorSchedulesRowHeight;
+      min-width: 0;
       box-sizing: border-box;
-      float: left;
-      height: 100%;
     }
 
     .kid-available .cell-mentor {
@@ -859,12 +1010,20 @@ html {
     .cell-mentor {
       opacity: 0.3;
 
+      // :where adds no specificity, .kid-available above still wins
+      :where([data-bs-theme='dark']) & {
+        opacity: 0.45;
+      }
+
       position: relative;
-      height: $kidMentorSchedulesRowHeight;
       overflow: visible;
       cursor: pointer;
 
       .btn-set-date {
+        width: 100%;
+        padding: 0;
+        border: 0;
+        background: none;
         position: absolute;
         left: 0px;
         right: 0px;
@@ -873,44 +1032,39 @@ html {
         display: block;
         color: inherit;
 
-        .icon {
-          margin-top: 10px;
+        .icon-svg {
           display: none;
-          text-align: center;
-
           font-size: 16px;
         }
 
-        &:hover,
-        &:focus {
+        &.disabled {
+          cursor: not-allowed;
+        }
+
+        &:not(.disabled):hover,
+        &:not(.disabled):focus {
           outline-offset: 4px;
           outline-style: dashed;
           outline-width: 2px;
           z-index: 10;
 
-          .icon {
-            display: block;
+          .icon-svg {
+            display: inline-block;
           }
         }
       }
 
-      .name-label {
-        display: none;
-        pointer-events: none;
-        white-space: nowrap;
-      }
+    }
 
-      &.time-last {
-        .name-label {
-          display: block;
-          transform: rotate(-90deg);
-          position: absolute;
-          left: 50%;
-          bottom: 0px;
-          transform-origin: top left;
-          margin-left: -8px;
-        }
-      }
+    .name-label {
+      position: absolute;
+      left: 50%;
+      bottom: 0px;
+      margin-left: -8px;
+      transform: rotate(-90deg);
+      transform-origin: top left;
+      pointer-events: none;
+      white-space: nowrap;
     }
   }
 }
