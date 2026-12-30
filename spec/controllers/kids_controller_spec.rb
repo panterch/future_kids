@@ -90,6 +90,24 @@ describe KidsController do
       end
     end
 
+    context 'show' do
+      it "loads the avatar photos of the kid's people with one query per user type" do
+        @kid.update!(mentor: create(:mentor), secondary_mentor: create(:mentor), admin: create(:admin),
+                     teacher: create(:teacher), secondary_teacher: create(:teacher), third_teacher: create(:teacher))
+        photo_queries = []
+        record_query = lambda do |*, payload|
+          photo_queries << payload[:sql] if payload[:sql].include?('FROM "active_storage_attachments"')
+        end
+
+        ActiveSupport::Notifications.subscribed(record_query, 'sql.active_record') do
+          get :show, params: { id: @kid }
+        end
+
+        # teachers, mentors, coach, and the signed in admin in the navbar
+        expect(photo_queries.size).to eq(4)
+      end
+    end
+
     context 'markdown' do
       it 'renders a markdown representation including journals and reviews in chronological order' do
         create(:journal, kid: @kid, subject: 'Bruchrechnen', held_at: Date.new(2024, 1, 10))
