@@ -99,14 +99,17 @@ class KidsController < ApplicationController
 
   private
 
-  # the kid page lists every journal (with its comments) and assessment, each
-  # rendering a user's avatar - load them up front instead of per entry
+  # the kid page shows the avatar of the kid's teachers, mentors and coach, and
+  # one per journal, comment and assessment - load them up front instead of per
+  # avatar
   def preload_history
     photo = { photo_attachment: :blob }
     ActiveRecord::Associations::Preloader.new(
       records: [@kid],
       associations: [
-        :teacher, :secondary_teacher, :third_teacher, :mentor, :secondary_mentor, :admin, :school,
+        :school,
+        { teacher: photo, secondary_teacher: photo, third_teacher: photo,
+          mentor: photo, secondary_mentor: photo, admin: photo },
         { journals: [{ mentor: photo }, { comments: { created_by: photo } }],
           first_year_assessments: [{ mentor: photo }, { teacher: photo }],
           termination_assessments: { teacher: photo } }
