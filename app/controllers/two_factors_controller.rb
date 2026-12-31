@@ -4,7 +4,7 @@
 # moving to another phone, new recovery codes. Once it is active, each change
 # asks for a code, so that a login left open is not enough.
 class TwoFactorsController < ApplicationController
-  SESSION_KEY = :two_factor_secret
+  SESSION_KEY = :two_factor_setup
 
   skip_before_action :require_two_factor_setup
   authorize_resource class: false
@@ -14,23 +14,26 @@ class TwoFactorsController < ApplicationController
              with: :render_too_many_requests
 
   before_action :require_code, only: %i[start recovery_codes destroy]
-  before_action :load_secret, only: %i[new create]
+  before_action :load_secret, only: :new
+  # the secret and the recovery codes must not stay in the browser's cache
+  before_action :no_store, only: %i[new create recovery_codes]
 
   def show; end
 
   # the secret stays in the (encrypted) session until a code of the app has
   # proven that it was scanned; until then a previous one remains valid
   def start
-    session[SESSION_KEY] = User.generate_otp_secret
+    session[SESSION_KEY] = { 'secret' => User.generate_otp_secret, 'replaces' => current_user.otp_secret_digest }
     redirect_to new_two_factor_path
   end
 
   def new; end
 
   def create
-    @recovery_codes = current_user.enable_two_factor(@secret, params[:otp_attempt].to_s)
+    @recovery_codes = enable_two_factor
+    return if performed?
+
     if @recovery_codes
-      session.delete(SESSION_KEY)
       # later: a mail server that fails must not keep the user from seeing
       # the recovery codes
       NotificationsMailer.two_factor_enabled(current_user).deliver_later
@@ -59,8 +62,25 @@ class TwoFactorsController < ApplicationController
     redirect_to two_factor_path, alert: t('two_factors.flash.wrong_code')
   end
 
+  # locked, so that no other session changes it after the check of load_secret
+  def enable_two_factor
+    current_user.with_lock do
+      load_secret
+      codes = current_user.enable_two_factor(@secret, params[:otp_attempt].to_s) if @secret
+      session.delete(SESSION_KEY) if codes
+      codes
+    end
+  end
+
+  # The secret of the setup that was started - unless the two-factor
+  # authentication has changed since: start asked for a code of the previous
+  # one, or for none if it wasn't active yet.
   def load_secret
-    @secret = session[SESSION_KEY]
-    redirect_to two_factor_path if @secret.blank?
+    setup = session[SESSION_KEY]
+    @secret = setup['secret'] if setup && setup['replaces'] == current_user.otp_secret_digest
+    return if @secret
+
+    session.delete(SESSION_KEY)
+    redirect_to two_factor_path
   end
 end

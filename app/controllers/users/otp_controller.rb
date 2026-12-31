@@ -32,10 +32,11 @@ module Users
 
     private
 
+    # a new password ends pending logins, as it ends all sessions of the user
     def load_pending_user
       pending = session[SESSION_KEY]
       @user = User.find_by(id: pending['user_id']) if pending && pending['expires_at'] > Time.current.to_i
-      return if @user
+      return if @user && @user.authenticatable_salt == pending['password_salt']
 
       session.delete(SESSION_KEY)
       redirect_to new_user_session_path, alert: t('flash.session_expired')

@@ -49,6 +49,7 @@ module Users
     def remember_pending_login(user)
       session[OtpController::SESSION_KEY] = {
         'user_id' => user.id,
+        'password_salt' => user.authenticatable_salt,
         'remember_me' => Devise::TRUE_VALUES.include?(sign_in_params[:remember_me]),
         'expires_at' => OtpController::VALID_FOR.from_now.to_i
       }

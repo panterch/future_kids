@@ -6,7 +6,8 @@ class NotificationsMailerPreview < ActionMailer::Preview
   end
 
   def two_factor_enabled
-    NotificationsMailer.two_factor_enabled(User.first)
+    user = User.first || User.new(prename: 'Vorname', email: 'preview@example.com')
+    NotificationsMailer.two_factor_enabled(user)
   end
 
   def journals_created

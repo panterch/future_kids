@@ -22,6 +22,11 @@ module TwoFactor
     two_factor_mandatory? && !otp_required_for_login?
   end
 
+  # tells whether the secret has changed, nil without one
+  def otp_secret_digest
+    Digest::SHA256.hexdigest(otp_secret) if otp_secret
+  end
+
   # Activates it with the secret the user has scanned, if +code+ proves that
   # their app has it. Returns the recovery codes, or nil for a wrong code.
   def enable_two_factor(secret, code)
@@ -62,11 +67,12 @@ module TwoFactor
     forget_me!
   end
 
-  # Checks a code of the app or a recovery code, and uses it up.
+  # Checks a code of the app or a recovery code, and uses it up. Locked, so that
+  # simultaneous requests can't use the same code.
   def consume_second_factor(code)
     code = code.to_s.gsub(/\s/, '').downcase
     return false if code.blank?
 
-    validate_and_consume_otp!(code) || invalidate_otp_backup_code!(code)
+    with_lock { validate_and_consume_otp!(code) || invalidate_otp_backup_code!(code) }
   end
 end

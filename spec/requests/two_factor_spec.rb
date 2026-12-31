@@ -88,6 +88,23 @@ feature 'Two-factor authentication' do
       end
     end
 
+    scenario 'has to be started again after a change of the password' do
+      submit_password(user)
+      user.update!(password: 'new-password', password_confirmation: 'new-password')
+      submit_code(user.current_otp)
+      expect(page).to have_current_path(new_user_session_path)
+      visit kids_path
+      expect(page).to have_current_path(new_user_session_path)
+    end
+
+    it 'accepts a code only once from requests that loaded the user before' do
+      [user.renew_recovery_codes.first, user.current_otp].each do |code|
+        first, second = Array.new(2) { User.find(user.id) }
+        expect(first.consume_second_factor(code)).to be(true)
+        expect(second.consume_second_factor(code)).to be(false)
+      end
+    end
+
     scenario 'can not be skipped by a direct post to the login' do
       page.driver.post user_session_path, user: { email: user.email, password: user.password }
       visit kids_path
@@ -139,6 +156,32 @@ feature 'Two-factor authentication' do
       click_button 'Aktivieren'
       expect(page).to have_text('Der Code ist ungültig')
       expect(user.reload).not_to be_otp_required_for_login
+    end
+
+    scenario 'does not replace one that was set up elsewhere in the meantime' do
+      log_in(user)
+      visit two_factor_path
+      click_button 'Einrichten'
+      pending_secret = find_by_id('two-factor-secret').text.delete(' ')
+
+      user.enable_two_factor(secret = User.generate_otp_secret, ROTP::TOTP.new(secret).now)
+      fill_in 'Code', with: ROTP::TOTP.new(pending_secret).now
+      click_button 'Aktivieren'
+      expect(page).to have_current_path(two_factor_path)
+      expect(page).to have_no_css('#recovery-codes')
+      expect(user.reload.otp_secret).to eq(secret)
+    end
+
+    scenario 'keeps the secret and the recovery codes out of the browser cache' do
+      log_in(user)
+      visit two_factor_path
+      click_button 'Einrichten'
+      expect(page.response_headers['cache-control']).to include('no-store')
+      secret = find_by_id('two-factor-secret').text.delete(' ')
+      fill_in 'Code', with: ROTP::TOTP.new(secret).now
+      click_button 'Aktivieren'
+      expect(page).to have_css('#recovery-codes')
+      expect(page.response_headers['cache-control']).to include('no-store')
     end
 
     scenario 'is the only page of a user for whom it is mandatory' do
