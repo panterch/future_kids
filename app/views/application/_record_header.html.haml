@@ -1,4 +1,7 @@
-- back_path = action_path(:index)
+-#
+  only admins work with the lists; for others most are not in the menu, or
+  lead straight back to the record (e.g. MentorsController#index)
+- back_path = action_path(:index) if current_user.is_a?(Admin)
 .d-flex.justify-content-between.align-items-start.gap-2.mb-3
   .flex-grow-1
     - if back_path
