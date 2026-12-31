@@ -315,6 +315,9 @@ feature 'Kid Mentor planning', :js do
         background do
           # we need to select the filter with mentors with primary kids
           select 'nur primärem Kind zugewiesen', from: 'number_of_kids'
+          # wait for the reloaded frame: it replaces the fields, and with them
+          # a choice made in the meantime
+          expect(page).to have_css('.mentor-chip', text: 'Haller Frederik')
         end
         # sarah has no kid in this spec
 
