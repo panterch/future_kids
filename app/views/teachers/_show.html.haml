@@ -25,6 +25,7 @@
             - @teacher.third_kids.accessible_by(current_ability).each do |k|
               %div= can_link_to(k)
           = show.attribute :receive_journals
+          = render 'users/two_factor', show: show, user: @teacher
   .col-md-4
     = profile_photo(@teacher)
 
@@ -36,6 +37,7 @@
       = details_for @teacher do |show|
         = show.attribute :todo
         = show.attribute :note
+        = render 'users/account', show: show, user: @teacher
         = show.attribute :inactive
         - if @teacher.inactive?
           = show.attribute :inactive_at

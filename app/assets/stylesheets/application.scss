@@ -743,7 +743,7 @@ html {
 }
 
 .kid-mentor-schedules {
-  // "Mentoren Filtern:" / "Mentoren anzeigen:" row labels, siblings of
+  // "Mentor*innen filtern:" / "Mentor*innen anzeigen:" row labels, siblings of
   // .filters / .mentors-display-filter -- not to be confused with either.
   .header .title {
     font-size: 14px;
@@ -753,7 +753,7 @@ html {
   // .filters uses row-cols-lg-auto so its 3 fields sit side by side on wide
   // screens, sized to fit their content -- but a <select>'s natural width
   // is driven by its longest <option> text (e.g. "primärem und sekundärem
-  // Schüler"), which is far wider than the field needs to be and forces the
+  // Kind"), which is far wider than the field needs to be and forces the
   // 3 of them to wrap again despite the room available. Capping it keeps
   // them compact and lets all 3 share a line.
   .filters select {
@@ -1079,5 +1079,102 @@ html {
 
   > :first-child {
     margin-top: 0;
+  }
+}
+
+// Length of a new password (users/_new_password_inputs)
+.password-length {
+  display: flex;
+  gap: 0.25rem;
+  max-width: 16rem;
+  margin: 0.5rem 0 0.25rem;
+
+  span {
+    flex: 1;
+    height: 0.25rem;
+    border-radius: 0.125rem;
+    background: var(--bs-border-color);
+    transition: background-color 0.2s;
+
+    &.short {
+      background: var(--bs-danger);
+    }
+
+    &.enough {
+      background: var(--bs-success);
+    }
+  }
+}
+
+// Two-factor authentication (two_factors/, users/otp/)
+.two-factor-code {
+  max-width: 20rem;
+}
+
+.two-factor-qr {
+  width: 14rem;
+  padding: 0.75rem;
+  background: #fff;
+}
+
+.two-factor-recovery-codes {
+  columns: 2;
+  max-width: 20rem;
+}
+
+.two-factor-icon {
+  flex: none;
+  width: 2.5rem;
+  height: 2.5rem;
+  color: var(--bs-primary);
+}
+
+// the user menu ends at the avatar, left of the logo: on a phone long entries
+// have to wrap to fit beside it
+@media (max-width: 575.98px) {
+  .navbar-user .dropdown-menu {
+    max-width: 15rem;
+  }
+
+  .navbar-user .dropdown-item {
+    white-space: normal;
+  }
+}
+
+// on the avatar in the navigation, while it isn't active
+.navbar-user .dropdown-toggle {
+  position: relative;
+}
+
+.two-factor-marker {
+  position: absolute;
+  top: 0;
+  right: 0;
+  display: flex;
+  // not --bs-warning, a red that is lost on the avatar of admins
+  color: #e09b00;
+  // an outline in the color of the navigation, along the shape of the shield
+  filter:
+    drop-shadow(1px 0 0 var(--bs-secondary-bg))
+    drop-shadow(-1px 0 0 var(--bs-secondary-bg))
+    drop-shadow(0 1px 0 var(--bs-secondary-bg))
+    drop-shadow(0 -1px 0 var(--bs-secondary-bg));
+
+  .icon-svg {
+    width: 1.1rem;
+    height: 1.1rem;
+  }
+}
+
+.two-factor-questions details {
+  padding: 0.75rem 0;
+  border-bottom: 1px solid var(--bs-border-color);
+
+  summary {
+    font-weight: 600;
+  }
+
+  p {
+    margin: 0.5rem 0 0;
   }
 }

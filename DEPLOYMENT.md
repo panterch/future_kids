@@ -12,6 +12,31 @@
   (new reminders, important journals, assessments). A new installation
   starts without it; it has to be entered on the first save of the site
   settings, and mails can't be sent before.
+- `ACTIVE_RECORD_ENCRYPTION_PRIMARY_KEY`,
+  `ACTIVE_RECORD_ENCRYPTION_DETERMINISTIC_KEY`,
+  `ACTIVE_RECORD_ENCRYPTION_KEY_DERIVATION_SALT` (environment variables): the
+  keys that encrypt the secrets of the two-factor authentication and the
+  AI token in the database. Generate a set per deployment with
+  `bin/rails db:encryption:init`. The app starts without them, but the
+  two-factor setup fails, and new users can't get past it. Keep them apart
+  from the database backups and never replace them: the stored secrets would
+  be unreadable. To check them, run
+  `ActiveRecord::Encryption.encryptor.encrypt('test')` in the production
+  console; it raises an error when they are missing.
+
+## Two-factor authentication
+
+Mandatory for users created since its introduction, optional for the older
+ones. Admins see on a user's page whether it is active (of the admins also on their
+list), and make it mandatory on the user's form.
+
+- **Lost phone and recovery codes**: an admin resets it on the user's page. If
+  the only admin is locked out, reset it in the console:
+  `Admin.find_by(email: '...').reset_two_factor`.
+- **Copy of a production database** (e.g. for development): the secrets can't
+  be decrypted with other keys, so turn it off for all users of the copy:
+  `User.update_all(otp_required_for_login: false, otp_secret: nil,
+  otp_backup_codes: [], two_factor_mandatory: false)`.
 
 ## Error reporting and monitoring (Sentry)
 

@@ -186,7 +186,7 @@ Keine Lernjournal-Einträge vorhanden.
 - Ø Dauer <%= recent_label %>: <%= format_duration.(recent) %><% if earlier.any? %> (davor: <%= format_duration.(earlier) %>)<% end %>
   (Hinweis: Nachholstunden/Doppellektionen können diesen Wert nach oben verzerren)
 - Grösster Abstand zwischen zwei Terminen: <%= gap ? "#{gap} Tage" : 'nicht ermittelbar' %>
-- Mentor:innen-Wechsel: <%= mentor_dates.size %><% if mentor_dates.any? %> (<%= mentor_dates.map { |date| I18n.l(date) }.join(', ') %>)<% end %>
+- Mentor*innen-Wechsel: <%= mentor_dates.size %><% if mentor_dates.any? %> (<%= mentor_dates.map { |date| I18n.l(date) }.join(', ') %>)<% end %>
 <% end -%>
 
 <%

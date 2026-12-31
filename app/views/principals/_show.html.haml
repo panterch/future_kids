@@ -13,7 +13,15 @@
               - @principal.schools.each do |school|
                 %li=can_link_to(school)
           = show.attribute :phone
-          -if current_user.is_a?(Admin)
+          = render 'users/two_factor', show: show, user: @principal
+
+    -if current_user.is_a?(Admin)
+      .card.mb-4
+        .card-header
+          %h4.card-title.mb-0 Projektinterne Informationen
+        .card-body
+          = details_for @principal do |show|
+            = render 'users/account', show: show, user: @principal
             = show.attribute :inactive
             - if @principal.inactive?
               = show.attribute :inactive_at

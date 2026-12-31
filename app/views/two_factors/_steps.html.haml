@@ -1,0 +1,12 @@
+-# the setup at a glance
+%ol.list-unstyled.row.g-3.mb-4
+  - [['phone', 'App installieren', 'Du brauchst eine Authenticator-App auf deinem Telefon.'],
+     ['qr-code-scan', 'QR-Code scannen', 'Damit verbindest du die App mit deinem Konto.'],
+     ['123', 'Code eingeben', 'Die App zeigt einen sechsstelligen Code. Damit bestätigst du die Verbindung.'],
+     ['life-preserver', 'Codes sichern', 'Mit den Wiederherstellungscodes kommst du auch ohne Telefon ins Konto.']].each.with_index(1) do |(icon_name, title, text), number|
+    %li.col-sm-6.col-xl-3
+      .card.h-100.text-center
+        .card-body
+          = icon(icon_name, css_class: 'two-factor-icon mb-2')
+          %h3.h6 #{number}. #{title}
+          %p.small.mb-0= text

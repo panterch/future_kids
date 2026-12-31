@@ -14,6 +14,7 @@
           = show.attribute :secondary_kids do
             - @mentor.secondary_kids.accessible_by(current_ability).includes(:school).each do |k|
               %div= render 'kid', kid: k
+          = render 'users/two_factor', show: show, user: @mentor
 
     -if current_user.is_a?(Admin)
       .card.mb-4
@@ -36,6 +37,7 @@
             = show.attribute :schedules_updated_at
             = show.attribute :availability_status do
               = availability_badge(@mentor)
+            = render 'users/account', show: show, user: @mentor
             = show.attribute :inactive
             - if @mentor.inactive?
               = show.attribute :inactive_at

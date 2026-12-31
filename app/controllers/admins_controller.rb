@@ -3,6 +3,7 @@
 class AdminsController < ApplicationController
   load_and_authorize_resource
   include CrudActions
+  include OwnCredentialsGuard
   include IndexFilters # filter_index
 
   def index
@@ -22,7 +23,7 @@ class AdminsController < ApplicationController
 
     params.expect(
       admin: %i[name prename email phone password password_confirmation
-                address city note inactive photo]
+                address city note inactive two_factor_mandatory photo]
     )
   end
 end

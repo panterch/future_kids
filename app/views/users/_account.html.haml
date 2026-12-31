@@ -1,0 +1,7 @@
+-#
+  the login of a user: rows of the user pages' details_for, for admins
+  current_sign_in_at is the latest login, last_sign_in_at the one before
+= show.attribute :current_sign_in_at do
+  = last_login(user)
+= show.attribute :created_at
+= show.attribute :two_factor_mandatory

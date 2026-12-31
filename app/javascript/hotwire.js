@@ -2,6 +2,8 @@
 import { Turbo } from "@hotwired/turbo-rails";
 import { Application } from "@hotwired/stimulus";
 import MentorSchedulesController from "controllers/mentor_schedules_controller";
+import NewPasswordController from "controllers/new_password_controller";
+import TwoFactorNoticeController from "controllers/two_factor_notice_controller";
 
 // frames only: global.js sets a page up on DOMContentLoaded, which would not
 // fire again after a page change by Turbo Drive
@@ -20,3 +22,5 @@ document.addEventListener("turbo:frame-missing", (event) => {
 
 const application = Application.start();
 application.register("mentor-schedules", MentorSchedulesController);
+application.register("new-password", NewPasswordController);
+application.register("two-factor-notice", TwoFactorNoticeController);

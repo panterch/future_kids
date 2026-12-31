@@ -1,0 +1,18 @@
+%h1 Wiederherstellungscodes
+
+.alert.alert-success
+  = icon_text('shield-check', 'Die Zwei-Faktor-Authentifizierung ist aktiv.')
+
+%p
+  Mit diesen Codes kannst du dich anmelden, wenn du keinen Zugriff auf deine App hast.
+  Jeder Code funktioniert nur einmal.
+%p
+  %strong Die Codes werden nur jetzt angezeigt.
+  Speichere sie in deinem Passwortmanager oder drucke sie aus.
+
+%ul.list-unstyled.two-factor-recovery-codes#recovery-codes
+  - @recovery_codes.each do |code|
+    %li
+      %code= code
+
+= link_to 'Ich habe die Codes gespeichert', root_path, class: 'btn btn-primary d-print-none'

@@ -5,6 +5,10 @@ class NotificationsMailerPreview < ActionMailer::Preview
     NotificationsMailer.test('test@example.com')
   end
 
+  def two_factor_enabled
+    NotificationsMailer.two_factor_enabled(User.first)
+  end
+
   def journals_created
     # fall back gracefully when the development database holds no seed data
     teacher = Teacher.last || Teacher.new(email: 'preview@example.com')

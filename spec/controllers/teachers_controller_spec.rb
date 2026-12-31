@@ -89,7 +89,7 @@ describe TeachersController do
     end
 
     context 'create' do
-      let(:teacher_params) { attributes_for(:teacher) }
+      let(:teacher_params) { attributes_for(:teacher).except(:two_factor_mandatory) }
 
       it 'can create teacher in own school' do
         teacher_params[:school_id] = @school.id

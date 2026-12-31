@@ -7,7 +7,7 @@ feature 'Mentor index' do
     @mentor_school1 = create(:school, name: 'Gymnasium A', school_kind: :gymnasium)
     @mentor_school2 = create(:school, name: 'Gymnasium B', school_kind: :gymnasium)
     create(:school, name: 'Gymnasium C', school_kind: :gymnasium)
-    @pw = 'welcome'
+    @pw = 'spec-password'
     @admin1  = create(:admin, name: 'first', prename: 'admin', password: @pw, password_confirmation: @pw)
     @admin2  = create(:admin, name: 'second', prename: 'admin')
     @mentor1 = create(:mentor, name: 'first', prename: 'mentor', school: @mentor_school1)
@@ -35,7 +35,7 @@ feature 'Mentor index' do
   end
 
   scenario 'filtering on schools should interact with other filters (other chosen first)' do
-    choose_filter('Schule Mentor', 'Gymnasium B')
+    choose_filter('Schule Mentor*in', 'Gymnasium B')
     expect(page).to have_text('1 Mentor*innen')
     expect(page).to have_css('a', text: 'second, mentor')
     choose_filter('Einsatzort', 'school1')
@@ -49,7 +49,7 @@ feature 'Mentor index' do
     choose_filter('Einsatzort', 'school1')
     expect(page).to have_text('1 Mentor*innen')
     expect(page).to have_css('a', text: 'first, mentor')
-    choose_filter('Schule Mentor', 'Gymnasium A')
+    choose_filter('Schule Mentor*in', 'Gymnasium A')
     expect(page).to have_text('1 Mentor*innen')
     expect(page).to have_css('a', text: 'first, mentor')
   end
@@ -59,7 +59,7 @@ feature 'Mentor index' do
     expect(page).to have_text('2 Mentor*innen')
     expect(page).to have_css('a', text: 'first, mentor')
     expect(page).to have_css('a', text: 'second, mentor')
-    choose_filter('Pädagogischer Coach', 'first, admin')
+    choose_filter('Pädagogische*r Coach', 'first, admin')
     expect(page).to have_text('0 Mentor*innen')
   end
 end

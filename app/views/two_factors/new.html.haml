@@ -1,0 +1,25 @@
+%h1 Zwei-Faktor-Authentifizierung einrichten
+
+- uri = two_factor_uri(@secret)
+
+%h2.h4 1. App verbinden
+%p
+  Öffne deine Authenticator-App, füge ein neues Konto hinzu (meist mit dem Pluszeichen)
+  und scanne diesen QR-Code.
+-# white in the dark color scheme as well, or phones can't read it
+.two-factor-qr.mb-3= two_factor_qr_code(uri)
+%p
+  Bist du gerade auf dem Telefon?
+  = link_to 'In der App öffnen', uri
+%p
+  Oder gib diesen Schlüssel in der App ein:
+  %br
+  %code.user-select-all#two-factor-secret= @secret.scan(/.{1,4}/).join(' ')
+
+%h2.h4 2. Code bestätigen
+%p
+  Gib den sechsstelligen Code ein, den die App jetzt für Future Kids anzeigt.
+  Er wechselt alle 30 Sekunden.
+= form_with url: two_factor_path do |form|
+  = render 'code_field', form: form
+  = form.button 'Aktivieren', class: 'btn btn-primary'

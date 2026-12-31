@@ -9,5 +9,7 @@
               %td
                 - if resource.email.present?
                   = mail_to(resource.email) { icon('envelope') + " <#{resource.email}>" }
+              - if resource.is_a?(Admin)
+                %td= two_factor_badge(resource)
 - else
   %p Kein Eintrag vorhanden

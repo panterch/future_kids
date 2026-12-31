@@ -16,26 +16,26 @@ end
 
 unless Mentor.any?
   Mentor.create!(name: 'Haller', prename: 'Frederik',
-                 email: 'mentor@example.com', password: 'welcome',
-                 password_confirmation: 'welcome', sex: 'm', school: gymnasium)
+                 email: 'mentor@example.com', password: 'future-kids-dev',
+                 password_confirmation: 'future-kids-dev', sex: 'm', school: gymnasium)
   Mentor.create!(name: 'Rohner', prename: 'Melanie',
-                 email: 'mentor2@example.com', password: 'welcome',
-                 password_confirmation: 'welcome', sex: 'f', school: gymnasium)
+                 email: 'mentor2@example.com', password: 'future-kids-dev',
+                 password_confirmation: 'future-kids-dev', sex: 'f', school: gymnasium)
   Mentor.create!(name: 'Steiner', prename: 'Max',
-                 email: 'mentor3@example.com', password: 'welcome',
-                 password_confirmation: 'welcome', sex: 'm', school: high_school)
+                 email: 'mentor3@example.com', password: 'future-kids-dev',
+                 password_confirmation: 'future-kids-dev', sex: 'm', school: high_school)
 end
 
 unless Admin.any?
   Admin.create!(name: 'AOZ', prename: 'Admin',
-                email: 'admin@example.com', password: 'welcome',
-                password_confirmation: 'welcome')
+                email: 'admin@example.com', password: 'future-kids-dev',
+                password_confirmation: 'future-kids-dev')
 end
 
 unless Teacher.any?
   Teacher.create!(name: 'Meckler', prename: 'Janine',
-                  email: 'teacher@example.com', password: 'welcome',
-                  password_confirmation: 'welcome', sex: 'f', school: primary_school)
+                  email: 'teacher@example.com', password: 'future-kids-dev',
+                  password_confirmation: 'future-kids-dev', sex: 'f', school: primary_school)
 end
 
 unless Kid.any?

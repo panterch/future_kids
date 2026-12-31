@@ -21,8 +21,8 @@ describe 'Password reset mail' do
 
   it 'is written in German and links to the form for the new password' do
     body = mail.body.decoded
-    expect(mail.subject).to eq('Anleitung um Ihr Passwort zurückzusetzen')
-    expect(body).to include('Guten Tag').and include('6 Stunden')
+    expect(mail.subject).to eq('Anleitung, um dein Passwort zurückzusetzen')
+    expect(body).to include('Hallo').and include('6 Stunden')
     expect(body).to include('/user/password/edit?reset_password_token=')
     expect(body).not_to include('Hello')
   end

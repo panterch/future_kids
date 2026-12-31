@@ -3,6 +3,7 @@
 class MentorsController < ApplicationController
   load_and_authorize_resource
   include CrudActions
+  include OwnCredentialsGuard
   include IndexFilters # filter_index
   include ManageSchedules # edit_schedules & update_schedules
 
@@ -72,7 +73,7 @@ class MentorsController < ApplicationController
                :personnel_number, :ects, :term, :absence, :note, :todo, :substitute,
                :filter_by_school_id, :filter_by_meeting_day, :filter_by_coach_id, :filter_by_availability,
                :exit, :exit_kind, :exit_at,
-               :inactive, :photo, { schedules_attributes: [%i[day hour minute]] }]
+               :inactive, :two_factor_mandatory, :photo, { schedules_attributes: [%i[day hour minute]] }]
     )
   end
 end

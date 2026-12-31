@@ -490,7 +490,12 @@ CREATE TABLE public.users (
     exit_kind_updated_at timestamp without time zone,
     failed_attempts integer DEFAULT 0 NOT NULL,
     unlock_token character varying,
-    locked_at timestamp(6) without time zone
+    locked_at timestamp(6) without time zone,
+    otp_secret character varying,
+    consumed_timestep integer,
+    otp_required_for_login boolean DEFAULT false NOT NULL,
+    otp_backup_codes character varying[] DEFAULT '{}'::character varying[] NOT NULL,
+    two_factor_mandatory boolean DEFAULT true NOT NULL
 );
 
 
@@ -1635,6 +1640,7 @@ ALTER TABLE ONLY public.mentor_matchings
 SET search_path TO "$user", public;
 
 INSERT INTO "schema_migrations" (version) VALUES
+('20261230100000'),
 ('20261130160000'),
 ('20261113110000'),
 ('20261113100000'),

@@ -1,0 +1,66 @@
+-# until it is set up, that page would only lead back here
+= link_to icon_text('arrow-left', 'Anmeldung und Sicherheit'), credentials_path, class: 'btn btn-link btn-sm p-0 mb-1' unless current_user.two_factor_setup_required?
+%h1 Zwei-Faktor-Authentifizierung
+
+- if current_user.otp_required_for_login?
+  %p
+    = two_factor_badge(current_user)
+    Beim Anmelden wird zusätzlich zum Passwort ein Code aus deiner Authenticator-App verlangt.
+  %p
+    Unbenutzte Wiederherstellungscodes:
+    = current_user.otp_backup_codes.size
+
+  %p Für jede Änderung brauchst du einen aktuellen Code aus der App oder einen Wiederherstellungscode.
+
+  .card.mb-4
+    .card-header
+      %h4.card-title.mb-0 Neue Wiederherstellungscodes
+    .card-body
+      %p Die bisherigen Wiederherstellungscodes werden dadurch ungültig.
+      = form_with url: recovery_codes_two_factor_path do |form|
+        = render 'code_field', form: form, id: 'otp_attempt_recovery_codes'
+        = form.button 'Neue Codes erstellen', class: 'btn btn-primary'
+
+  .card.mb-4
+    .card-header
+      %h4.card-title.mb-0 Neues Telefon
+    .card-body
+      %p Verbinde eine andere Authenticator-App. Die bisherige gilt, bis die neue eingerichtet ist.
+      = form_with url: start_two_factor_path do |form|
+        = render 'code_field', form: form, id: 'otp_attempt_start'
+        = form.button 'Neu einrichten', class: 'btn btn-primary'
+
+  - if can?(:destroy, :two_factor)
+    .card.mb-4
+      .card-header
+        %h4.card-title.mb-0 Ausschalten
+      .card-body
+        %p Dein Konto ist danach nur noch durch das Passwort geschützt.
+        = form_with url: two_factor_path, method: :delete do |form|
+          = render 'code_field', form: form, id: 'otp_attempt_destroy'
+          = form.button 'Ausschalten', class: 'btn btn-outline-danger'
+- else
+  - if current_user.two_factor_setup_required?
+    .alert.alert-warning
+      = icon_text('shield-exclamation', 'Für dein Konto ist die Zwei-Faktor-Authentifizierung obligatorisch. Bitte richte sie ein, um fortzufahren.')
+
+  %p.lead
+    Schütze dein Konto mit einem zweiten Schritt: Beim Anmelden gibst du neben deinem Passwort einen Code
+    ein, den nur dein Telefon kennt.
+  %p
+    Das ist wie bei einer Bankkarte: Die Karte allein nützt nichts, es braucht auch den PIN.
+    Wer dein Passwort herausfindet, kommt ohne dein Telefon nicht in dein Konto.
+
+  %h2.h4.mt-4 So funktioniert es
+  = render 'steps'
+
+  = render 'apps'
+
+  .card.mt-4
+    .card-header
+      %h2.h4.card-title.mb-0 Jetzt einrichten
+    .card-body
+      %p Hast du die App installiert? Dann zeigen wir dir jetzt den QR-Code.
+      = button_to 'Einrichten', start_two_factor_path, class: 'btn btn-primary'
+
+= render 'questions'

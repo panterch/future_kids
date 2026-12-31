@@ -20,7 +20,7 @@ feature 'Kids as Admin' do
 
     scenario 'Should see correct items' do
       expect(page).to have_no_text('Stundenplan bearbeiten')
-      expect(page).to have_no_text('Mentor finden')
+      expect(page).to have_no_text('Mentor*in finden')
       expect(page).to have_no_text('Stundenplan aktualisiert')
       expect(page).to have_text('Verfügbare Zeiten')
     end

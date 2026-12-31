@@ -1,0 +1,9 @@
+Hallo <%= @user.prename %>
+
+Für dein Konto bei Future Kids wurde am <%= l(Time.current, format: '%d.%m.%Y um %H:%M') %> die
+Zwei-Faktor-Authentifizierung aktiviert.
+
+Warst du das? Dann musst du nichts weiter tun.
+
+Falls nicht, hat möglicherweise jemand Zugriff auf dein Konto. Melde dich
+bitte umgehend bei uns: <%= NotificationsMailer.default_email %>

@@ -20,8 +20,15 @@ FactoryBot.define do
     sequence(:name) { |n| "Name #{n}" }
     prename { 'Prename' }
     sequence(:email) { |n| "email_#{n}@example.com" }
-    password { 'welcome' }
-    password_confirmation { 'welcome' }
+    password { 'spec-password' }
+    password_confirmation { 'spec-password' }
+    # mandatory for new users, who could only open the setup page
+    two_factor_mandatory { false }
+
+    trait :with_two_factor do
+      otp_required_for_login { true }
+      otp_secret { User.generate_otp_secret }
+    end
   end
 
   factory :admin, class: 'Admin', parent: :user do
