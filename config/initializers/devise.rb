@@ -30,8 +30,4 @@ Devise.setup do |config|
   config.maximum_attempts = 10
   config.unlock_in = 1.hour
   config.last_attempt_warning = true
-
-  # does not remember addresses too long for the session cookie
-  require 'failure_app'
-  config.warden { |manager| manager.failure_app = FailureApp }
 end
