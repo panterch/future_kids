@@ -315,8 +315,10 @@ feature 'Kid Mentor planning', :js do
         background do
           # we need to select the filter with mentors with primary kids
           select 'nur primärem Schüler zugewiesen', from: 'number_of_kids'
+          # sarah has no kid in this spec. Wait until she is gone: the response
+          # replaces the filters, and a school selected before that gets lost
+          within('.kid-mentor-schedules') { expect(page).to have_no_text 'Koller Sarah' }
         end
-        # sarah has no kid in this spec
 
         scenario 'initially is set to show mentors of all schools' do
           val = find(:css, '.filters [name="school_id"]').value
