@@ -161,7 +161,7 @@ describe KidsController do
           - Ø Dauer im aktuellen Verlauf (seit #{I18n.l(Kid.recent_since)}): keine durchgeführten Termine (davor: 60 Min.)
             (Hinweis: Nachholstunden/Doppellektionen können diesen Wert nach oben verzerren)
           - Grösster Abstand zwischen zwei Terminen: 21 Tage
-          - Mentor:innen-Wechsel: 1 (31.01.2024)
+          - Mentor*innen-Wechsel: 1 (31.01.2024)
 
           ## Früherer Verlauf (bis #{I18n.l(Kid.recent_since - 1.day)})
         STATS
@@ -180,7 +180,7 @@ describe KidsController do
         period = "im aktuellen Verlauf (seit #{I18n.l(since)})"
         expect(response.body).to include("- Ausfälle #{period}: 1/2 (davor: 0/1)")
         expect(response.body).to include("- Ø Dauer #{period}: 90 Min. (davor: 60 Min.)")
-        expect(response.body).to include('- Mentor:innen-Wechsel: 0')
+        expect(response.body).to include('- Mentor*innen-Wechsel: 0')
       end
 
       it 'splits the timeline into the earlier entries and those of the last two months' do

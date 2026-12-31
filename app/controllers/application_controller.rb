@@ -7,9 +7,8 @@ class ApplicationController < ActionController::Base
   respond_to :html
   include PrivilegedFieldGuard
 
-  # inactive is a sensitive param that is only manageable by admins, on
-  # every controller
-  guards_privileged_fields nil, %w[inactive]
+  # sensitive params that are only manageable by admins, on every controller
+  guards_privileged_fields nil, %w[inactive two_factor_mandatory]
 
   # Handle CSRF token validation failures gracefully
   rescue_from ActionController::InvalidAuthenticityToken, with: :handle_invalid_token
@@ -27,6 +26,7 @@ class ApplicationController < ActionController::Base
   before_action :logout_inactive
   before_action :authenticate_user!
   before_action :set_sentry_user
+  before_action :require_two_factor_setup
   before_action :intercept_privileged_fields
   before_action :detect_empty_session
 
@@ -108,6 +108,14 @@ class ApplicationController < ActionController::Base
 
     Sentry.set_user(id: current_user.id)
     Sentry.set_tags(role: current_user.type)
+  end
+
+  # users who have to use two-factor authentication get no further until they
+  # have set it up. Asked on every request, as a login may be weeks old
+  def require_two_factor_setup
+    return if devise_controller? || !user_signed_in?
+
+    redirect_to two_factor_path if current_user.two_factor_setup_required?
   end
 
   def load_site_configuration

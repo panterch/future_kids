@@ -11,17 +11,25 @@
           = show.attribute :phone
           = show.attribute :address
           = show.attribute :city
+          = render 'users/two_factor', show: show, user: @admin
 
-          -if current_user.is_a?(Admin) && @site.feature_coach?
-            = show.attribute :note
-            = show.association :coachings do |k|
-              %li
-                = "#{Kid.model_name.human}:"
-                = can_link_to k
-                = "(#{k.city})" if k.city.present?
-                - if k.mentor.present?
-                  = "- #{Mentor.model_name.human}:"
-                  = can_link_to k.mentor if k.mentor.present?
+    -if current_user.is_a?(Admin)
+      .card.mb-4
+        .card-header
+          %h4.card-title.mb-0 Projektinterne Informationen
+        .card-body
+          = details_for @admin do |show|
+            - if @site.feature_coach?
+              = show.attribute :note
+              = show.association :coachings do |k|
+                %li
+                  = "#{Kid.model_name.human}:"
+                  = can_link_to k
+                  = "(#{k.city})" if k.city.present?
+                  - if k.mentor.present?
+                    = "- #{Mentor.model_name.human}:"
+                    = can_link_to k.mentor if k.mentor.present?
+            = render 'users/account', show: show, user: @admin
             = show.attribute :inactive
             - if @admin.inactive?
               = show.attribute :inactive_at

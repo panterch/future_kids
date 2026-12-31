@@ -14,8 +14,8 @@ feature 'Teachers as Admin' do
     fill_in 'Name', with: 'Raffael'
     fill_in 'Vorname', with: 'Fibbioli'
     fill_in 'E-Mail', with: 'raffael@example.com'
-    fill_in 'Passwort', with: '123456'
-    fill_in 'Passwort Bestätigung', with: '123456'
+    fill_in 'Passwort', with: 'spec-password'
+    fill_in 'Passwort Bestätigung', with: 'spec-password'
     click_button 'Lehrperson erstellen'
 
     expect(page).to have_text('raffael@example.com')

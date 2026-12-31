@@ -33,6 +33,16 @@ RSpec.describe 'Rate limiting' do
     expect(response).to have_http_status(:too_many_requests)
   end
 
+  it 'does not sign in with the correct password once throttled' do
+    mentor = create(:mentor)
+    20.times { |i| post user_session_path, params: { user: { email: "someone#{i}@example.com", password: 'wrong' } } }
+
+    post user_session_path, params: { user: { email: mentor.email, password: mentor.password } }
+    expect(response).to have_http_status(:too_many_requests)
+    get kids_path
+    expect(response).to redirect_to(new_user_session_path)
+  end
+
   it 'throttles repeated password reset requests from a single IP' do
     10.times do
       post user_password_path, params: { user: { email: 'someone@example.com' } }

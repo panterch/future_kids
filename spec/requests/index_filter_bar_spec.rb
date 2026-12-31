@@ -11,7 +11,7 @@ feature 'Index filter bar' do
     Site.load.update!(feature_coach: false)
     visit mentors_path(mentor: { filter_by_coach_id: admin.id })
     expect(page).to have_link('Filter zurücksetzen')
-    expect(page).to have_no_css('.dropdown-toggle', text: 'Pädagogischer Coach')
+    expect(page).to have_no_css('.dropdown-toggle', text: 'Pädagogische*r Coach')
   end
 
   scenario 'treats the default active filter as unfiltered' do

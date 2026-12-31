@@ -57,6 +57,12 @@ class NotificationsMailer < ApplicationMailer
     mail to: NotificationsMailer.default_email
   end
 
+  # tells the user, in case someone else with their password has set it up
+  def two_factor_enabled(user)
+    @user = user
+    mail to: user.email
+  end
+
   # sends out a simple test email
   # NotificationsMailer.test('futurekids@example.com').deliver_later
   def test(to = ENV.fetch('TEST_EMAIL_TO', nil))

@@ -1,10 +1,10 @@
 de:
   flash:
-    session_expired: 'Ihre Sitzung ist abgelaufen. Bitte melden Sie sich erneut an.'
-    too_many_requests: 'Zu viele Anfragen. Bitte versuchen Sie es in einigen Minuten erneut.'
+    session_expired: 'Deine Sitzung ist abgelaufen. Bitte melde dich erneut an.'
+    too_many_requests: 'Zu viele Anfragen. Bitte versuche es in einigen Minuten erneut.'
     user_inactive: 'Benutzer*in inaktiv'
-    access_denied: 'Sie haben keinen Zugriff (mehr) auf diese Seite.'
-    assign_mentor_first: 'Bitte vorher einen Mentor zuordnen.'
+    access_denied: 'Du hast keinen Zugriff (mehr) auf diese Seite.'
+    assign_mentor_first: 'Bitte vorher eine*n Mentor*in zuordnen.'
     schedules_not_saved: 'Der Stundenplan wurde nicht gespeichert, weil die übrigen Angaben nicht gültig sind. Bitte zuerst diese korrigieren. Der bisherige Stundenplan bleibt erhalten.'
     kid_mentor_relation_inactivated: 'Schüler*in und Mentor*in wurden inaktiv gesetzt.'
     kid_mentor_relation_not_inactivatable: 'Nicht inaktiv gesetzt: Schüler*in und Mentor*in haben nicht mehr beide den Stand «Steigt aus».'
@@ -19,6 +19,18 @@ de:
       destroy:
         notice: 'Gelöscht.'
         alert: 'Konnte nicht gelöscht werden.'
+
+  credentials:
+    flash:
+      email: 'Deine E-Mail-Adresse wurde geändert.'
+      password: 'Dein Passwort wurde geändert.'
+
+  two_factors:
+    flash:
+      wrong_code: 'Der Code ist ungültig oder abgelaufen.'
+      locked: 'Zu viele ungültige Codes. Bitte versuche es in einer Stunde erneut.'
+      disabled: 'Die Zwei-Faktor-Authentifizierung ist ausgeschaltet.'
+      reset: 'Die Zwei-Faktor-Authentifizierung wurde zurückgesetzt.'
 
   activerecord:
     models:
@@ -71,7 +83,7 @@ de:
         parent_country: Herkunftsland Eltern
         parent_country_name: Herkunftsland Eltern
         phone: Telefonnummer
-        translator: 'Eltern brauchen bei Gesprächen unbedingt einen Dolmetscher'
+        translator: 'Eltern brauchen bei Gesprächen unbedingt eine*n Dolmetscher*in'
         school: Schule
         goal_1: 'Ergänzungen (optional)'
         goal_2: 'Ergänzungen (erwünscht) '
@@ -115,8 +127,8 @@ de:
         todo: Pendenzen
         checked_at: 'Letztes Kontrolldatum'
         coached_at: 'Letztes Coaching'
-        admin: Pädagogischer Coach
-        admin_id: Pädagogischer Coach
+        admin: Pädagogische*r Coach
+        admin_id: Pädagogische*r Coach
         creator: Ersteller*in
         simplified_schedule: Verfügbare Zeiten
       journal:
@@ -171,12 +183,13 @@ de:
         development: "Wie ist die schulische Entwicklung des Kindes seit Beginn von Future Kids, insbesondere im Hinblick auf die fachlichen Förderbereiche?"
         goals: "Wie ist die persönliche Entwicklung des Kindes seit Beginn von Future Kids, insbesondere im Hinblick auf die überfachlichen Förderbereiche?"
         goals_reached: "Konnte das Kind in den zwei Jahren Fortschritte in den definierten Förderbereichen erzielen?"
-        collaboration: "Wie beurteilen Sie die Zusammenarbeit mit Mentor*in?"
+        collaboration: "Wie beurteilst du die Zusammenarbeit mit Mentor*in?"
         improvements: "Was ist in der verbleibenden Future Kids-Zeit wichtig zu beachten? Auf welche Themen sollte eingegangen werden?"
         note: "Weitere Bemerkungen"
       user:
         email: "E-Mail"
         password: Passwort
+        current_password: Aktuelles Passwort
         password_confirmation: "Passwort Bestätigung"
         name: Name
         prename: Vorname
@@ -194,6 +207,9 @@ de:
         schools: Schule(n)
         ects: Einsatz
         remember_me: Angemeldet bleiben
+        two_factor_mandatory: Zwei-Faktor-Authentifizierung obligatorisch
+        current_sign_in_at: Letzte Anmeldung
+        created_at: Registriert am
         inactive: Inaktiv gesetzt
         inactive_at: Inaktiviert am
         todo: Pendenzen
@@ -323,6 +339,8 @@ de:
       subject: Future Kids Erinnerung
     test:
       subject: future kids test mail
+    two_factor_enabled:
+      subject: "Zwei-Faktor-Authentifizierung aktiviert"
     reminders_created:
       subject: Neue Erinnerungen
     comment_created:
@@ -338,8 +356,8 @@ de:
   page_description:
     kids:
       index:
-        teacher: 'Um neue Schüler*innen für die Teilnahme anzumelden, klicken Sie links auf „Erfassen”.'
-        mentor: "Schüler*innen in Ihrem Mentoring"
+        teacher: 'Um neue Schüler*innen für die Teilnahme anzumelden, klicke links auf „Erfassen”.'
+        mentor: "Schüler*innen in deinem Mentoring"
   messages:
     confirm_delete: "%{model} %{record} wirklich löschen?"
 
@@ -365,7 +383,7 @@ de:
       destroy: "Löschen"
       index: "Zurück zur Liste"
       edit_schedules: Stundenplan bearbeiten
-      show_kid_mentors_schedules: Mentor finden
+      show_kid_mentors_schedules: Mentor*in finden
       new_journal: Neues Lernjournal
       new_review: Neues Gespräch
       new_first_year_assessment: Neues Auswertungsgespräch

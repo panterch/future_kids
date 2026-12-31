@@ -1,18 +1,15 @@
 = simple_form_for @admin do |form|
   = form.input :name
   = form.input :prename
-  -# Not a login form: stop browsers and password managers from filling in the
-  -# signed-in user's own credentials ('new-password' = a password being set).
-  = form.input :email, input_html: { autocomplete: 'off' }
+  = render 'users/credentials_fields', form: form
   = form.input :phone
-  = form.input :password, input_html: { autocomplete: 'new-password' }
-  = form.input :password_confirmation, input_html: { autocomplete: 'new-password' }
   = form.input :photo
   = form.input :address
   = form.input :city
 
   -if current_user.is_a?(Admin)
     = form.input :note
+    = form.input :two_factor_mandatory
     = form.input :inactive
 
   = horizontal_form_actions(form)

@@ -18,7 +18,7 @@ feature 'Site' do
     log_in(create(:mentor))
     visit edit_site_url
     expect(page).to have_current_path(root_path)
-    expect(page).to have_text('Sie haben keinen Zugriff (mehr) auf diese Seite.')
+    expect(page).to have_text('Du hast keinen Zugriff (mehr) auf diese Seite.')
   end
 
   scenario 'should show teachers reviews when site configuration allows it' do

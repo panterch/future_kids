@@ -93,8 +93,19 @@
           .navbar-user.dropdown.no-caret.ms-auto.me-2.order-md-1
             %a.nav-link.dropdown-toggle.px-2{href: "#", role: "button", "data-bs-toggle" => "dropdown", "aria-expanded" => "false", "aria-label" => "Benutzermenü"}
               = avatar(current_user, size: :md)
+              - unless current_user.otp_required_for_login?
+                %span.two-factor-marker= icon('shield-fill-exclamation')
             %ul.dropdown-menu.dropdown-menu-end
               %li= link_to (avatar(current_user, size: :md) + tag.span(current_user.display_name, class: 'ms-2')), current_user, class: 'dropdown-item d-flex align-items-center'
+              - unless current_user.two_factor_setup_required?
+                %li= link_to (icon('person-gear', css_class: 'me-2') + 'Profil bearbeiten'), edit_polymorphic_path(current_user), class: 'dropdown-item'
+              %li
+                = link_to credentials_path, class: 'dropdown-item d-flex' do
+                  = icon('shield-lock', css_class: 'me-2 mt-1 flex-shrink-0')
+                  %span
+                    Anmeldung und Sicherheit
+                    - unless current_user.otp_required_for_login?
+                      %span.d-block.small.text-warning-emphasis Zwei-Faktor nicht aktiv
               %li.dropdown-header Farbschema
               - [['light', 'sun', 'Hell'], ['dark', 'moon-stars', 'Dunkel'], ['auto', 'circle-half', 'Automatisch']].each do |value, icon_name, label|
                 %li
@@ -112,10 +123,12 @@
 
           #navbarNav.collapse.navbar-collapse
             %ul.navbar-nav.me-auto
-              = render 'layouts/navigation_items'
+              -# until it is set up, every link would only lead back to it
+              - unless current_user.two_factor_setup_required?
+                = render 'layouts/navigation_items'
 
             %ul.navbar-nav.align-items-center
-              -if can? :read, Site
+              -if can?(:read, Site) && !current_user.two_factor_setup_required?
                 %li.nav-item
                   = link_to icon_text('gear', 'Konfiguration'), edit_site_path, class: 'nav-link'
 
@@ -126,6 +139,8 @@
       %div{class: container_class}
         .row
           #content(class="#{sidebar.present? ? 'col-lg-9' : 'col-12'}")
+            - if two_factor_notice?
+              = render 'two_factors/notice'
             #flash
               -# only messages: Devise also flashes a boolean :timedout marker
               - flash.each do |name, msg|

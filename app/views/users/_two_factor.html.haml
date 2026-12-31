@@ -1,0 +1,7 @@
+-#
+  the two-factor status of a user: a row of the user pages' details_for, for
+  the user and admins only
+- if viewing_own_data?(user)
+  = show.attribute :two_factor, label: 'Zwei-Faktor-Authentifizierung' do
+    = two_factor_badge(user)
+    = link_to 'Zurücksetzen', user_two_factor_reset_path(user), method: :post, class: 'btn btn-sm btn-outline-danger ms-2', data: { confirm: "Zwei-Faktor-Authentifizierung von #{user.display_name} zurücksetzen? Sie muss beim nächsten Anmelden neu eingerichtet werden." } if user.otp_required_for_login? && can?(:reset_two_factor, user)

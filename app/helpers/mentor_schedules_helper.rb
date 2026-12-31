@@ -3,10 +3,10 @@
 # The timetable of kids/show_kid_mentors_schedules
 module MentorSchedulesHelper
   def number_of_kids_collection
-    [['keinem Schüler zugewiesen', 'no-kid'],
-     ['nur primärem Schüler zugewiesen', 'primary-only'],
-     ['nur sekundärem Schüler', 'secondary-only'],
-     ['primärem und sekundärem Schüler', 'primary-and-secondary']]
+    [['keinem Kind zugewiesen', 'no-kid'],
+     ['nur primärem Kind zugewiesen', 'primary-only'],
+     ['nur sekundärem Kind', 'secondary-only'],
+     ['primärem und sekundärem Kind', 'primary-and-secondary']]
   end
 
   def mentor_sex_collection
@@ -45,7 +45,7 @@ module MentorSchedulesHelper
   # why the mentor can't be booked for the slot, nil if they can
   def booking_obstacle(kid, mentor, slot)
     if [kid.mentor_id, kid.secondary_mentor_id].include?(mentor.id)
-      'Dieser Mentor ist diesem Kind bereits zugeteilt.'
+      'Mentor*in ist diesem Kind bereits zugeteilt.'
     elsif kid.mentor_id && kid.secondary_mentor_id
       'Diesem Kind sind bereits Mentor*in und Ersatzmentor*in zugewiesen'
     elsif slot.after_last_meeting?
@@ -70,8 +70,8 @@ module MentorSchedulesHelper
 
       #{booking_consequence(kid, mentor)}
 
-      Schüler: #{full_name(kid)}
-      Mentor: #{full_name(mentor)}
+      Kind: #{full_name(kid)}
+      Mentor*in: #{full_name(mentor)}
       Zeitpunkt: #{slot_day(slot)} um #{slot_time(slot)}
     TEXT
   end
@@ -87,11 +87,11 @@ module MentorSchedulesHelper
   private
 
   def booking_consequence(kid, mentor)
-    role = kid.mentor_id ? 'Ersatzmentor*in' : 'primärer Mentor'
+    role = kid.mentor_id ? 'Ersatzmentor*in' : 'primäre*r Mentor*in'
     other_kid = (kid.mentor_id ? mentor.secondary_kids : mentor.kids).first
-    return "Der Mentor wird dem Schüler als #{role} zugewiesen." unless other_kid
+    return "Mentor*in wird dem Kind als #{role} zugewiesen." unless other_kid
 
-    "Achtung:\nDieser Mentor ist bereits für den Schüler '#{full_name(other_kid)}' als #{role} im Einsatz. " \
-      "Trotzdem dem Schüler zuweisen?\n(der Mentor bleibt beiden Schülern zugewiesen)"
+    "Achtung:\nDiese*r Mentor*in ist bereits für das Kind '#{full_name(other_kid)}' als #{role} im Einsatz. " \
+      "Trotzdem dem Kind zuweisen?\n(Mentor*in bleibt beiden Kindern zugewiesen)"
   end
 end

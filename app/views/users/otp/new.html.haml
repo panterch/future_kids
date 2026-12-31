@@ -1,0 +1,13 @@
+%h2 Zwei-Faktor-Authentifizierung
+
+%p Bitte gib den aktuellen Code aus deiner Authenticator-App ein.
+
+= form_with url: user_otp_path do |form|
+  = render 'two_factors/code_field', form: form, autofocus: true
+  = form.button 'Anmelden', class: 'btn btn-primary'
+
+%p.text-body-secondary.mt-4
+  Kein Zugriff auf die App? Gib stattdessen einen deiner Wiederherstellungscodes ein.
+  Hast du auch diese nicht mehr, wende dich bitte an die Programmleitung.
+
+%p= link_to 'Zurück zur Anmeldung', new_user_session_path

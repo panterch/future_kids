@@ -43,7 +43,7 @@ RSpec.configure do |config|
   Capybara.configure do |config|
     # Ignore hidden elements, mobile version hidden elements
     config.match = :prefer_exact
-    # "Mentor finden" reloads its Turbo Frame on every change, which can take
+    # "Mentor*in finden" reloads its Turbo Frame on every change, which can take
     # longer than Capybara's 2s default.
     config.default_max_wait_time = 5
   end

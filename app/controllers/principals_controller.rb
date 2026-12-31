@@ -3,6 +3,7 @@
 class PrincipalsController < ApplicationController
   load_and_authorize_resource
   include CrudActions
+  include OwnCredentialsGuard
   include IndexFilters # filter_index
 
   # school assignment is only manageable by admins - a principal changing
@@ -28,8 +29,8 @@ class PrincipalsController < ApplicationController
     return {} if params[:principal].blank?
 
     params.expect(
-      principal: [:name, :prename, :email, :password, :password_confirmation, :phone, :inactive, :photo,
-                  { school_ids: [] }]
+      principal: [:name, :prename, :email, :password, :password_confirmation, :phone, :photo,
+                  :inactive, :two_factor_mandatory, { school_ids: [] }]
     )
   end
 end

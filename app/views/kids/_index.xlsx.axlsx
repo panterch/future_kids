@@ -1,6 +1,6 @@
 # frozen_string_literal: true
 
-wb.add_worksheet(name: 'Schüler') do |sheet|
+wb.add_worksheet(name: 'Kinder') do |sheet|
   sheet.add_row [
     Kid.human_attribute_name('id'),
     Kid.human_attribute_name('name'),

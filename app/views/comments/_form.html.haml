@@ -12,7 +12,7 @@
         .form-check.mb-3
           %label.form-check-label
             %input.form-check-input(type='checkbox' disabled='disabled' checked)
-            Pädagogischer Coach (#{@journal.kid.admin.display_name})
+            Pädagogische*r Coach (#{@journal.kid.admin.display_name})
 
       - if @journal.kid.teacher
         = form.input :to_teacher, label: "Lehrperson (#{@journal.kid.teacher.display_name})", wrapper: :vertical_boolean

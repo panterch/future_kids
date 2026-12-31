@@ -1,0 +1,5 @@
+-# id: a page can have several of these fields
+- id = local_assigns.fetch(:id, 'otp_attempt')
+.mb-3
+  = form.label :otp_attempt, 'Code', for: id, class: 'form-label'
+  = form.text_field :otp_attempt, id: id, value: nil, required: true, autofocus: local_assigns[:autofocus], autocomplete: 'one-time-code', autocapitalize: 'none', spellcheck: false, class: 'form-control two-factor-code'

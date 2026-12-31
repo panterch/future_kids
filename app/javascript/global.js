@@ -257,7 +257,7 @@ function register_treeview() {
       event.stopPropagation();
       var nodes = documentTree.getSelected();
       if (nodes.length < 1) {
-        alert('Bitte wählen Sie ein Dokument zum löschen.');
+        alert('Bitte wähle ein Dokument zum Löschen.');
         return;
       }
       if (!window.confirm("Wirklich löschen?")) return;
@@ -282,7 +282,7 @@ function register_treeview() {
       event.stopPropagation();
       var nodes = documentTree.getSelected();
       if (nodes.length < 1) {
-        alert('Bitte wählen Sie ein Dokument zum bearbeiten.');
+        alert('Bitte wähle ein Dokument zum Bearbeiten.');
         return;
       }
       window.location = this.getAttribute('href') + '/' + nodes[0].documentId + '/edit';

@@ -134,7 +134,7 @@ feature 'Kid Mentor planning', :js do
         end
 
         scenario 'select only mentors with no kid' do
-          select 'keinem Schüler zugewiesen', from: 'number_of_kids'
+          select 'keinem Kind zugewiesen', from: 'number_of_kids'
           within('.kid-mentor-schedules') do
             expect(page).to have_text 'Haller Frederik'
             expect(page).to have_no_text 'Rohner Melanie'
@@ -144,7 +144,7 @@ feature 'Kid Mentor planning', :js do
         end
 
         scenario 'select only mentors with 1 primary kid assigned' do
-          select 'nur primärem Schüler zugewiesen', from: 'number_of_kids'
+          select 'nur primärem Kind zugewiesen', from: 'number_of_kids'
           within('.kid-mentor-schedules') do
             expect(page).to have_no_text 'Haller Frederik'
             expect(page).to have_text 'Rohner Melanie'
@@ -154,7 +154,7 @@ feature 'Kid Mentor planning', :js do
         end
 
         scenario 'select mentors with only one secondary kid assigned' do
-          select 'nur sekundärem Schüler', from: 'number_of_kids'
+          select 'nur sekundärem Kind', from: 'number_of_kids'
           within('.kid-mentor-schedules') do
             expect(page).to have_no_text 'Haller Frederik'
             expect(page).to have_no_text 'Rohner Melanie'
@@ -164,7 +164,7 @@ feature 'Kid Mentor planning', :js do
         end
 
         scenario 'show mentors with primary and secondary kid assigned' do
-          select 'primärem und sekundärem Schüler', from: 'number_of_kids'
+          select 'primärem und sekundärem Kind', from: 'number_of_kids'
           within('.kid-mentor-schedules') do
             expect(page).to have_no_text 'Haller Frederik'
             expect(page).to have_no_text 'Steiner Max'
@@ -314,7 +314,10 @@ feature 'Kid Mentor planning', :js do
 
         background do
           # we need to select the filter with mentors with primary kids
-          select 'nur primärem Schüler zugewiesen', from: 'number_of_kids'
+          select 'nur primärem Kind zugewiesen', from: 'number_of_kids'
+          # wait for the reloaded frame: it replaces the fields, and with them
+          # a choice made in the meantime
+          expect(page).to have_css('.mentor-chip', text: 'Haller Frederik')
         end
         # sarah has no kid in this spec
 
@@ -433,9 +436,9 @@ feature 'Kid Mentor planning', :js do
           message = accept_alert do
             first('.kid-available .cell-mentor .btn-set-date').click
           end
-          expect(message).to include('primärer Mentor')
+          expect(message).to include('primäre*r Mentor*in')
         end
-        find('a', text: 'Mentor finden').click
+        find('a', text: 'Mentor*in finden').click
 
         # Check if meeting is visually indicated
         within('.timetable') do
@@ -449,7 +452,7 @@ feature 'Kid Mentor planning', :js do
             message = accept_alert do
               first('.kid-available .cell-mentor .btn-set-date').click
             end
-            expect(message).to include('primärer Mentor')
+            expect(message).to include('primäre*r Mentor*in')
           end
           within('.kid_meeting_day') do
             expect(page).to have_text 'Dienstag'
@@ -476,9 +479,9 @@ feature 'Kid Mentor planning', :js do
             message = accept_alert do
               first('.kid-available .cell-mentor .btn-set-date').click
             end
-            expect(message).to include('primärer Mentor')
+            expect(message).to include('primäre*r Mentor*in')
           end
-          find('a', text: 'Mentor finden').click
+          find('a', text: 'Mentor*in finden').click
 
           within('.timetable') do
             message = accept_alert do
@@ -502,14 +505,14 @@ feature 'Kid Mentor planning', :js do
           let(:mentor_max) { super().secondary_kids.push create(:kid, name: 'Tolkien', prename: 'Pippin') }
 
           scenario 'the selected mentor is primary mentor for another kid', :modal do
-            select 'nur primärem Schüler zugewiesen', from: 'number_of_kids'
+            select 'nur primärem Kind zugewiesen', from: 'number_of_kids'
             expect(page).to have_css('.mentor-chip', count: 1, text: 'Rohner Melanie')
 
             within('.timetable') do
               message = accept_alert do
                 first('.kid-available .cell-mentor .btn-set-date').click
               end
-              expect(message).to include('primärer Mentor')
+              expect(message).to include('primäre*r Mentor*in')
               expect(message).to include('Ende Momo')
             end
           end
@@ -522,11 +525,11 @@ feature 'Kid Mentor planning', :js do
               message = accept_alert do
                 first('.kid-available .cell-mentor .btn-set-date').click
               end
-              expect(message).to include('primärer Mentor')
+              expect(message).to include('primäre*r Mentor*in')
             end
-            find('a', text: 'Mentor finden').click
+            find('a', text: 'Mentor*in finden').click
 
-            select 'nur sekundärem Schüler', from: 'number_of_kids'
+            select 'nur sekundärem Kind', from: 'number_of_kids'
             expect(page).to have_css('.mentor-chip', count: 1, text: 'Steiner Max')
 
             within('.timetable') do

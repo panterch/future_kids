@@ -3,6 +3,7 @@
 class TeachersController < ApplicationController
   load_and_authorize_resource
   include CrudActions
+  include OwnCredentialsGuard
   include IndexFilters # filter_index
 
   before_action :load_and_constrain_schools, except: %i[index show]
@@ -47,7 +48,7 @@ class TeachersController < ApplicationController
   def teacher_params
     if params[:teacher].present?
       params.expect(teacher: %i[name prename email password password_confirmation school_id
-                                phone receive_journals todo note inactive photo])
+                                phone receive_journals todo note inactive two_factor_mandatory photo])
     else
       {}
     end

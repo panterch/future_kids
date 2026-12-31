@@ -9,7 +9,7 @@ feature 'TEACHER::NAVIGATION:KID', "
 
 " do
   background do
-    @pw = 'welcome'
+    @pw = 'spec-password'
     @teacher = create(:teacher, password: @pw, password_confirmation: @pw)
     log_in(@teacher)
   end

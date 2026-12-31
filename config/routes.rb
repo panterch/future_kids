@@ -6,6 +6,22 @@ Rails.application.routes.draw do
   get 'up' => 'rails/health#show', as: :rails_health_check
 
   devise_for :user, controllers: { sessions: 'users/sessions', passwords: 'users/passwords' }
+  # the second step of the login, with two-factor authentication
+  devise_scope :user do
+    get 'user/otp' => 'users/otp#new', as: :user_otp
+    post 'user/otp' => 'users/otp#create'
+  end
+  # the user's own e-mail address and password
+  resource :credentials, only: :show do
+    patch :email, action: :update_email
+    patch :password, action: :update_password
+  end
+  # the user's own two-factor authentication: start (with a
+  # code, once active) leads to the QR code (new), create activates it
+  resource :two_factor, only: %i[show new create destroy] do
+    post :start
+    post :recovery_codes
+  end
 
   root to: 'kids#index'
   resources :admins
@@ -41,6 +57,9 @@ Rails.application.routes.draw do
   # update delivers a reminder, destroy acknowledges it
   resources :reminders, only: %i[index update destroy]
   resources :teachers
+  resources :users, only: [] do
+    resource :two_factor_reset, only: :create
+  end
   resources :principals
   resource :site, only: %i[show edit update]
   resource :terms_of_use, only: :show, controller: 'terms_of_use'

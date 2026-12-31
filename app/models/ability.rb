@@ -23,9 +23,12 @@ class Ability
     end
   end
 
-  def admin_abilities(_user)
+  def admin_abilities(user)
     can :manage, :all
     admin_destroy_abilities
+
+    # one's own is set up again with a recovery code (TwoFactorsController)
+    cannot :reset_two_factor, User, id: user.id
 
     # reminders are only created by a batch job, but the destruction is
     # customized in the controller to allow setting the acknowledged_at date
@@ -173,6 +176,12 @@ class Ability
     # and updating is only possible for the user that created the comment
     can :create, Comment, created_by_id: user.id
     can :update, Comment, created_by_id: user.id
+
+    # one's own login (CredentialsController) and two-factor authentication
+    # (TwoFactorsController)
+    can %i[show update_email update_password], :credential
+    can %i[show start new create recovery_codes], :two_factor
+    can :destroy, :two_factor unless user.two_factor_mandatory?
 
     # some documents are admin only
     if user.is_a?(Admin)

@@ -1,0 +1,15 @@
+-#
+  Card on every page for users without two-factor authentication. "Später"
+  hides it in this browser for a month (two_factor_notice_controller.js); the
+  shield on the avatar (layout) stays
+.card.two-factor-notice.mb-4.d-print-none{ data: { controller: 'two-factor-notice' } }
+  .card-body.d-flex.gap-3
+    = icon('shield-lock', css_class: 'two-factor-icon')
+    %div
+      %h2.h5.card-title Schütze dein Konto
+      %p
+        Mit der Zwei-Faktor-Authentifizierung kommt niemand allein mit deinem Passwort in dein Konto.
+        Die Einrichtung dauert etwa zwei Minuten.
+      .d-flex.gap-2
+        = link_to 'Jetzt einrichten', two_factor_path, class: 'btn btn-primary'
+        %button.btn.btn-outline-secondary{ type: 'button', data: { action: 'two-factor-notice#hide' } } Später

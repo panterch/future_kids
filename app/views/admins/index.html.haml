@@ -1,4 +1,4 @@
-= render layout: 'index_header', locals: { title: (current_user.is_a?(Admin) ? "#{@admins.count} " : '') + 'Administratoren' } do
+= render layout: 'index_header', locals: { title: (current_user.is_a?(Admin) ? "#{@admins.count} " : '') + 'Administrator*innen' } do
   = new_button(Admin)
 
 - if can?(:filter, Admin)

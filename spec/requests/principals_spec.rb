@@ -16,8 +16,8 @@ feature 'Principals as Admin' do
     fill_in 'Name', with: 'Principal Name'
     fill_in 'Vorname', with: 'Principal Vorname'
     fill_in 'E-Mail', with: 'principal@email.com'
-    fill_in 'Passwort', with: '123456'
-    fill_in 'Passwort Bestätigung', with: '123456'
+    fill_in 'Passwort', with: 'spec-password'
+    fill_in 'Passwort Bestätigung', with: 'spec-password'
     find('#principal_school_ids option:first-child').select_option
     click_button 'SL/QUIMS-Verantwortliche*r'
 

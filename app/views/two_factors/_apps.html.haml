@@ -1,0 +1,19 @@
+%h2.h4 Welche App brauche ich?
+%p
+  Jede Authenticator-App funktioniert. Hast du schon eine, zum Beispiel für die Hochschule oder die Arbeit,
+  kannst du diese verwenden. Sonst wähle eine dieser kostenlosen Apps:
+%ul
+  %li
+    = link_to 'Apple Passwörter', 'https://support.apple.com/de-ch/guide/iphone/ipha6173c19f/ios', target: '_blank', rel: 'noopener'
+    (auf dem iPhone bereits vorhanden)
+  - [['Google Authenticator', [['iPhone', 'https://apps.apple.com/ch/app/google-authenticator/id388497605'],
+                               ['Android', 'https://play.google.com/store/apps/details?id=com.google.android.apps.authenticator2']]],
+     ['Microsoft Authenticator', [['iPhone', 'https://apps.apple.com/ch/app/microsoft-authenticator/id983156458'],
+                                  ['Android', 'https://play.google.com/store/apps/details?id=com.azure.authenticator']]],
+     ['Proton Authenticator', [['iPhone', 'https://apps.apple.com/ch/app/proton-authenticator/id6741758667'],
+                               ['Android', 'https://play.google.com/store/apps/details?id=proton.android.authenticator'],
+                               ['Computer', 'https://proton.me/de/authenticator']]]].each do |name, links|
+    %li
+      #{name}:
+      = safe_join(links.map { |device, url| link_to(device, url, target: '_blank', rel: 'noopener', 'aria-label': "#{name} für #{device}") }, ' · ')
+  %li Auch viele Passwortmanager können solche Codes erzeugen.

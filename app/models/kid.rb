@@ -58,13 +58,13 @@ class Kid < ApplicationRecord
     goals_1_count = GOALS_1.count { |g| kid[g].present? }
     if kid[:goal_1].blank? && goals_1_count.zero?
       GOALS_1.each { |g| errors.add g, :invalid, message: '' }
-      errors.add :goal_1, :invalid, message: 'Bitte geben Sie mindestens einen fachlichen Förderbereich an'
+      errors.add :goal_1, :invalid, message: 'Bitte gib mindestens einen fachlichen Förderbereich an'
     end
 
     goals_2_count = GOALS_2.count { |g| kid[g].present? }
     if kid[:goal_2].blank? && goals_2_count.zero?
       GOALS_2.each { |g| errors.add g, :invalid, message: '' }
-      errors.add :goal_2, :invalid, message: 'Bitte geben Sie mindestens einen überfachlichen Förderbereich an'
+      errors.add :goal_2, :invalid, message: 'Bitte gib mindestens einen überfachlichen Förderbereich an'
     end
   end
 

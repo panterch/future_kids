@@ -1,8 +1,12 @@
 # frozen_string_literal: true
 
 class User < ApplicationRecord
-  devise :database_authenticatable,
-         :recoverable, :rememberable, :trackable, :timeoutable, :lockable, :validatable
+  # two_factor_authenticatable includes database_authenticatable. Its login
+  # strategy refuses a password without a code, so no login can skip the second
+  # step (Users::OtpController)
+  devise :two_factor_authenticatable,
+         :recoverable, :rememberable, :trackable, :timeoutable, :lockable, :validatable, :pwned_password
+  include TwoFactor
 
   has_one_attached :photo
   validates :photo, content_type: %i[jpg png gif], size: { less_than: 15.megabytes }

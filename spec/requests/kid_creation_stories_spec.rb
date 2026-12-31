@@ -10,7 +10,7 @@ RSpec.describe 'Kid creation stories' do
 
 ' do
   background do
-    @pw = 'welcome'
+    @pw = 'spec-password'
     @teacher = create(:teacher, password: @pw, password_confirmation: @pw)
     log_in(@teacher)
   end
@@ -59,7 +59,7 @@ end
 
 ' do
     background do
-      @pw = 'welcome'
+      @pw = 'spec-password'
       @admin = create(:admin, password: @pw, password_confirmation: @pw)
       log_in(@admin)
     end
