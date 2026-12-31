@@ -28,6 +28,14 @@ feature 'Returning to the requested page after signing in' do
     expect(page).to have_current_path(root_path)
   end
 
+  scenario 'does not return to an earlier page after a too long address' do
+    visit kids_path(order_by: 'name')
+    visit "#{kids_path}?#{'a&' * 3000}"
+    sign_in
+
+    expect(page).to have_current_path(root_path)
+  end
+
   # '&' takes the most room in the cookie, the JSON serializer escapes it
   scenario 'keeps the longest address it accepts' do
     path = "#{kids_path}?#{'a&' * 1000}"
@@ -35,6 +43,6 @@ feature 'Returning to the requested page after signing in' do
     sign_in
 
     expect(page).to have_text('Erfolgreich angemeldet')
-    expect(URI(current_url).query).to be_present
+    expect(page).to have_current_path(path)
   end
 end

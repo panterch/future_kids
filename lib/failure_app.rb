@@ -9,6 +9,9 @@ class FailureApp < Devise::FailureApp
   protected
 
   def store_location!
-    super if attempted_path.to_s.bytesize <= MAX_RETURN_TO_BYTES
+    return super if attempted_path.to_s.bytesize <= MAX_RETURN_TO_BYTES
+
+    # reading the location removes it: an earlier one must not take over
+    stored_location_for(scope)
   end
 end
