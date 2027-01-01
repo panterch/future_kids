@@ -106,6 +106,29 @@ describe KidsController do
         # teachers, mentors, coach, and the signed in admin in the navbar
         expect(photo_queries.size).to eq(4)
       end
+
+      it 'checks once per person whether a mentor may read them, however often the page names them' do
+        mentor = create(:mentor)
+        @kid.update!(mentor: mentor)
+        create(:journal, kid: @kid, mentor: mentor)
+        sign_in mentor
+        permission_queries = []
+        record_query = lambda do |*, payload|
+          permission_queries << payload[:sql] if payload[:sql].start_with?('SELECT 1 AS one FROM "kids"')
+        end
+        count_queries = lambda do
+          permission_queries.clear
+          ActiveSupport::Notifications.subscribed(record_query, 'sql.active_record') do
+            get :show, params: { id: @kid }
+          end
+          permission_queries.size
+        end
+
+        with_one_journal = count_queries.call
+        create_list(:journal, 3, kid: @kid, mentor: mentor)
+
+        expect(count_queries.call).to eq(with_one_journal)
+      end
     end
 
     context 'markdown' do

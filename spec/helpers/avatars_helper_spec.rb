@@ -78,7 +78,7 @@ describe AvatarsHelper do
 
     it 'combines the avatar with can_link_to\'s linked name' do
       kid = create(:kid)
-      allow(helper).to receive(:cannot?).and_return(false)
+      allow(helper).to receive(:can?).and_return(true)
 
       markup = helper.avatar_link_to(kid)
 
@@ -89,7 +89,7 @@ describe AvatarsHelper do
 
     it 'renders the plain display name (no link) without read access' do
       kid = create(:kid)
-      allow(helper).to receive(:cannot?).and_return(true)
+      allow(helper).to receive(:can?).and_return(false)
 
       markup = helper.avatar_link_to(kid)
 
