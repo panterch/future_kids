@@ -45,9 +45,17 @@ module ApplicationHelper
   # link to the given resource if at least read access is given
   def can_link_to(resource)
     return '' if resource.blank?
-    return resource.display_name if cannot?(:read, resource)
+    return resource.display_name unless readable?(resource)
 
     link_to resource.display_name, resource
+  end
+
+  # For non-admins CanCan queries the kids of a person to decide this (see
+  # Ability), and a page like the kid's names the same people in every journal,
+  # so each record is asked once per rendering.
+  def readable?(resource)
+    @readable ||= {}
+    @readable.fetch(resource) { @readable[resource] = can?(:read, resource) } # rubocop:disable Rails/HelperInstanceVariable
   end
 
   def sex_collection
