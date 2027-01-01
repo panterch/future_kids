@@ -3,6 +3,20 @@
 require 'spec_helper'
 
 describe ApplicationHelper do
+  describe 'can_link_to' do
+    it 'asks once per record and keeps the answers of the records apart' do
+      readable = create(:mentor)
+      hidden = create(:mentor)
+      allow(helper).to receive(:can?).with(:read, readable).and_return(true)
+      allow(helper).to receive(:can?).with(:read, hidden).and_return(false)
+
+      markup = Array.new(2) { [helper.can_link_to(readable), helper.can_link_to(hidden)] }
+
+      expect(markup).to all(eq([helper.link_to(readable.display_name, readable), hidden.display_name]))
+      expect(helper).to have_received(:can?).twice
+    end
+  end
+
   describe 'boolean_collection' do
     it 'includes true' do
       expect(helper.boolean_collection).to include('Ja' => true)
