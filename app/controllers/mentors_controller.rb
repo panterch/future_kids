@@ -7,11 +7,13 @@ class MentorsController < ApplicationController
   include IndexFilters # filter_index
   include ManageSchedules # edit_schedules & update_schedules
 
-  # personnel_number/ects/term/exit/absence/substitute are only editable by
-  # admins (see app/views/mentors/_form.html.haml) but mentor_params permits
+  # personnel_number/ects/term/exit/absence/note/todo/substitute are only editable
+  # by admins (see app/views/mentors/_form.html.haml) but mentor_params permits
   # them regardless of role - a mentor may update their own record
   # (can :update, Mentor, id: user.id) which would otherwise let them set these
-  guards_privileged_fields :mentor, %w[personnel_number ects term exit exit_kind exit_at absence substitute]
+  guards_privileged_fields :mentor, %w[
+    personnel_number ects term exit exit_kind exit_at absence note todo substitute
+  ]
 
   def index
     @mentors = filter_index(@mentors, mentor_params)

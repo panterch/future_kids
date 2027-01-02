@@ -6,6 +6,11 @@ class TeachersController < ApplicationController
   include OwnCredentialsGuard
   include IndexFilters # filter_index
 
+  # the internal todo and note are only editable by admins (see
+  # app/views/teachers/_form.html.haml) but teacher_params permits them
+  # regardless of role
+  guards_privileged_fields :teacher, %w[todo note]
+
   before_action :load_and_constrain_schools, except: %i[index show]
 
   def index

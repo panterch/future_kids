@@ -105,6 +105,18 @@ describe TeachersController do
       end
     end
 
+    context 'update' do
+      %i[todo note].each do |field|
+        it "does not allow changing the internal #{field} of a teacher" do
+          teacher = create(:teacher, school: @school, field => 'internal')
+          expect do
+            put :update, params: { id: teacher.id, teacher: { field => 'changed' } }
+          end.to raise_error(SecurityError)
+          expect(teacher.reload[field]).to eq('internal')
+        end
+      end
+    end
+
     context 'as a teacher' do
       before do
         @school = create(:school)
@@ -134,6 +146,16 @@ describe TeachersController do
           } }
         end.to raise_error(SecurityError)
         expect(@teacher.reload.school).not_to eq(@school)
+      end
+
+      %i[todo note].each do |field|
+        it "cannot update its own internal #{field}" do
+          @teacher.update!(field => 'internal')
+          expect do
+            put :update, params: { id: @teacher.id, teacher: { field => 'changed' } }
+          end.to raise_error(SecurityError)
+          expect(@teacher.reload[field]).to eq('internal')
+        end
       end
 
       it 'cannot update its own inactivity' do

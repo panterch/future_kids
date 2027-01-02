@@ -79,6 +79,16 @@ describe MentorsController do
         end.to raise_error(SecurityError)
       end
 
+      %i[todo note].each do |field|
+        it "does not allow changing the internal #{field}" do
+          @mentor.update!(field => 'internal')
+          expect do
+            put :update, params: { id: @mentor.id, mentor: { field => 'changed' } }
+          end.to raise_error(SecurityError)
+          expect(@mentor.reload[field]).to eq('internal')
+        end
+      end
+
       it 'ignores the own password sent in parts' do
         parts = (1..10).to_h { |i| ["password(#{i})", "part#{i}"] }
         expect do
