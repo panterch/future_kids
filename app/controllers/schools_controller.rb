@@ -10,7 +10,7 @@ class SchoolsController < ApplicationController
     return if performed?
 
     @active_kids_counts = Kid.active.reorder(nil).where(school_id: @schools).group(:school_id).count
-    @schools = @schools.includes(:teachers, { principal_school_relations: :principal })
+    @schools = @schools.includes(:teachers, :principals)
     respond_with @schools
   end
 

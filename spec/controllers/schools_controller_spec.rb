@@ -63,6 +63,28 @@ describe SchoolsController do
       get :index, params: { school: { inactive: '1' } }
       expect(assigns(:schools)).to eq([inactive])
     end
+
+    context 'with rendered views' do
+      render_views
+
+      it 'loads the principals of all schools with one query' do
+        create(:principal, name: 'Active', schools: [@school])
+        create(:principal, name: 'Gone', schools: [create(:school)], inactive: true)
+        principal_queries = []
+        record_query = lambda do |*, payload|
+          principal_queries << payload[:sql] if payload[:sql].include?('principal_school_relations')
+        end
+
+        ActiveSupport::Notifications.subscribed(record_query, 'sql.active_record') do
+          get :index
+        end
+
+        # the join records of all schools; the principals then come by id
+        expect(principal_queries.size).to eq(1)
+        expect(response.body).to include('Active')
+        expect(response.body).not_to include('Gone')
+      end
+    end
   end
 
   context 'index filtered by subdistrict' do
