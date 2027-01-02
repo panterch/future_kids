@@ -401,6 +401,16 @@ describe KidsController do
         expect(kid.reload.school).to eq(@school)
       end
 
+      # ApplicationController#drop_params_in_parts
+      it 'ignores fields sent in parts' do
+        kid = create(:kid, teacher: @teacher, school: @school, mentor: create(:mentor))
+        parts = { 'inactive(1i)' => '1', 'mentor_id(1i)' => '1', 'school_id(1i)' => '1', 'todo(1)' => 'changed' }
+        expect do
+          put :update, params: { id: kid.id, kid: { city: 'Chur', school_id: @school.id, **parts } }
+        end.not_to(change { kid.reload.slice(:inactive, :mentor_id, :school_id, :todo) })
+        expect(kid.city).to eq('Chur')
+      end
+
       it 'does not allow reassigning the mentor' do
         kid = create(:kid, teacher: @teacher, school: @school)
         expect do

@@ -79,6 +79,14 @@ describe MentorsController do
         end.to raise_error(SecurityError)
       end
 
+      it 'ignores the own password sent in parts' do
+        parts = (1..10).to_h { |i| ["password(#{i})", "part#{i}"] }
+        expect do
+          put :update, params: { id: @mentor.id, mentor: { city: 'Chur', **parts } }
+        end.not_to(change { @mentor.reload.encrypted_password })
+        expect(@mentor.city).to eq('Chur')
+      end
+
       it 'does not allow setting the inactive flag' do
         expect do
           put :update, params: { id: @mentor.id, mentor: { inactive: true } }

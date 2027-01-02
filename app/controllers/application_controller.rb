@@ -22,6 +22,9 @@ class ApplicationController < ActionController::Base
   # forgets load_and_authorize_resource fails loudly instead of being open
   check_authorization unless: :devise_controller?
 
+  # before all others, as they check and assign the params
+  before_action :drop_params_in_parts
+
   before_action :load_site_configuration
   before_action :logout_inactive
   before_action :authenticate_user!
@@ -31,6 +34,20 @@ class ApplicationController < ActionController::Base
   before_action :detect_empty_session
 
   protected
+
+  # Rails also assigns attributes sent in parts, e.g. inactive(1i), which strong
+  # params let pass but checks for the plain name (PrivilegedFieldGuard,
+  # OwnCredentialsGuard) miss. Only Rails' date and time selects send them, so
+  # these can't be used: use html5 date fields.
+  def drop_params_in_parts(scope = params)
+    case scope
+    when ActionController::Parameters
+      scope.delete_if { |name, _value| name.match?(/\(\d+[if]?\)\z/) }
+      scope.each_value { |value| drop_params_in_parts(value) }
+    when Array
+      scope.each { |value| drop_params_in_parts(value) }
+    end
+  end
 
   # A failed CSRF check is logged and reported (Rails.error, i.e. Sentry):
   # some are expected (a login page left open for long, a logout in another
