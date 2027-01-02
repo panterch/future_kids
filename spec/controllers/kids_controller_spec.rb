@@ -432,6 +432,14 @@ describe KidsController do
         end.to raise_error(SecurityError)
       end
 
+      it 'does not allow changing the internal todo' do
+        kid = create(:kid, teacher: @teacher, school: @school, todo: 'internal')
+        expect do
+          put :update, params: { id: kid.id, kid: { todo: 'changed' } }
+        end.to raise_error(SecurityError)
+        expect(kid.reload.todo).to eq('internal')
+      end
+
       it 'does not allow setting the inactive flag' do
         kid = create(:kid, teacher: @teacher, school: @school)
         expect do
@@ -536,6 +544,14 @@ describe KidsController do
         kid = create(:kid, school: @school)
         put :update, params: { id: kid.id, kid: { name: 'Changed' } }
         expect(kid.reload.name).to eq('Changed')
+      end
+
+      it 'does not allow changing the internal todo' do
+        kid = create(:kid, school: @school, todo: 'internal')
+        expect do
+          put :update, params: { id: kid.id, kid: { todo: 'changed' } }
+        end.to raise_error(SecurityError)
+        expect(kid.reload.todo).to eq('internal')
       end
 
       it 'denies updating kids of foreign schools' do

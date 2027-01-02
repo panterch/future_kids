@@ -40,7 +40,8 @@ Please include:
 
 We will acknowledge your report and aim to provide a fix or mitigation
 plan as quickly as the severity warrants. We will keep you informed of progress and credit you in
-the release notes unless you prefer to remain anonymous.
+the commit, in `CONTRIBUTORS.txt` and, where we publish one, in the GitHub security advisory,
+unless you prefer to remain anonymous.
 
 ## Data Protection Context
 
