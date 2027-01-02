@@ -40,3 +40,5 @@ Thanks to Lukáš Březina (https://github.com/LukBrezina) for support.
 Thanks to Markus Koller (https://github.com/toupeira) for support.
 
 Thanks to Martin Smid (https://github.com/msmid) for support.
+
+Thanks to Parasyte (parasyte.eu) for responsibly reporting security issues.
