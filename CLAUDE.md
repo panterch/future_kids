@@ -98,6 +98,9 @@ Future Kids is a Rails 8 application that manages a mentoring program connecting
 - Use the framework first: authorization belongs in CanCanCan's `Ability`, input
   in strong params, existing helpers/concerns before new ones
 - Keep related logic together, guarded in one place
+- Date fields need `html5: true` (`as: :date, html5: true`). Rails' date/time selects
+  send their value in parts (`dob(1i)`), which `ApplicationController#drop_params_in_parts`
+  drops for security reasons: the value would silently not be saved
 
 ## Database
 - PostgreSQL in production
