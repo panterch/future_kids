@@ -543,4 +543,13 @@ describe KidsController do
       end
     end
   end
+
+  # JSON would contain all columns of a kid, also those the page shows to
+  # admins only (todo, exit_reason, ai_review)
+  it 'does not render JSON' do
+    kid = create(:kid)
+    sign_in create(:admin)
+    expect { get :show, params: { id: kid.id }, format: :json }.to raise_error(ActionController::UnknownFormat)
+    expect { get :index, format: :json }.to raise_error(ActionController::UnknownFormat)
+  end
 end

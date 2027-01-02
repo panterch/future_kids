@@ -1,8 +1,6 @@
 # frozen_string_literal: true
 
 class KidsController < ApplicationController
-  respond_to :html, :json
-
   load_and_authorize_resource
   include CrudActions
   include IndexFilters # filter_index
